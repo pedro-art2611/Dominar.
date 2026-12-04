@@ -30,3 +30,15 @@ O fluxo líquido do período soma recebimentos de empréstimos e vendas e deduz 
 A compra de equipamento é despesa operacional, classificada em Equipamentos ou Acessórios a partir do inventário. A compra de veículo é um evento patrimonial. No plano, os desembolsos vinculados aparecem ao lado do orçamento original. O restante previsto abate a linha correspondente até sua estimativa, separa reservas e mantém o custo desconhecido quando faltam estimativas de itens ainda pendentes. Orçamento disponível e venda prevista são recursos estimados.
 
 O empréstimo mostra saldo do principal recebido menos amortizações, com juros pagos e parcela planejada apresentados separadamente. A reserva mostra aportes menos retiradas e progresso frente à meta opcional. A aplicação exibe o fluxo dos lançamentos registrados no período. O saldo bancário fica fora do produto.
+
+## Possibilidades pós-MVP
+
+- Integração pessoal com Meu Pluggy.
+- Importação e conciliação de transações bancárias.
+- Assistente via Telegram.
+- Cadastro de registros por texto e áudio.
+- Leitura de comprovantes e notas fiscais.
+- Consultas em linguagem natural.
+- Integração alternativa via WhatsApp, condicionada à avaliação de viabilidade, consentimento, privacidade e riscos da integração.
+
+As possibilidades acima ficam no backlog, com escopo e aprovação próprios antes de qualquer implementação.

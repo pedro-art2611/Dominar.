@@ -16,3 +16,7 @@
 | 12                                                                     | PWA, relatórios, backup e consolidação | Planejada                                                                                    |
 
 A garagem interativa em 3D é parte da identidade do produto. Ela evolui sobre os cadastros e registros dos veículos, em paralelo à evolução dos módulos fundamentais quando houver base para isso.
+
+## Consolidação do MVP
+
+A Sprint 07.1 revisa a integridade dos fluxos existentes, adiciona validação automatizada com PostgreSQL descartável e reúne o procedimento de homologação do banco pessoal. As reformulações da interface seguem o [backlog visual](docs/design/backlog.md). As possibilidades de integração após o MVP ficam na [documentação de produto](docs/produto.md#possibilidades-pós-mvp).

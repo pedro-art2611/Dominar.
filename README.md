@@ -86,6 +86,12 @@ O resumo usa os lançamentos do período e os filtros de veículo e natureza. O 
 
 Para executar a integração financeira, aplique as migrations em um PostgreSQL descartável em `127.0.0.1` com database de nome iniciado por `dominar_finance_test_`. Informe `DOMINAR_FINANCE_TEST_DATABASE_URL` somente no ambiente do processo e rode `pnpm test`. Use bancos descartáveis separados e atualizados para a suíte de garagem e aquisição. Para validar o upgrade, aplique primeiro `0000` a `0002`, crie um plano sintético, aplique `0003` e confira que o plano foi preservado.
 
+## Validação integrada
+
+Para reproduzir a pipeline, use um PostgreSQL descartável em 127.0.0.1 e informe `DOMINAR_TEST_ADMIN_URL` no ambiente do processo com a conexão à database `postgres` e uma role de testes com permissão para criar databases. Execute `pnpm test:postgres`. O script instala as migrations em bancos vazios, confere a evolução por etapas e remove as três databases que criou. O GitHub Actions usa um serviço PostgreSQL efêmero.
+
+Consulte o [procedimento de homologação do Neon pessoal](docs/homologacao-neon.md) e o [backlog visual da V1](docs/design/backlog.md).
+
 ## Stack e estrutura
 
 Next.js com App Router, React, TypeScript strict, Tailwind CSS, ESLint, Prettier e Lucide React para os ícones. A persistência e a conta pessoal usam PostgreSQL, Drizzle e Better Auth. O pnpm usa o lockfile versionado para reproduzir instalações em outras máquinas.
