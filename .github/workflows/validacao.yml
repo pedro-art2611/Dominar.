@@ -15,19 +15,6 @@ jobs:
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: "1"
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: dominar_ci
-          POSTGRES_PASSWORD: somente-ci
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U dominar_ci -d postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     steps:
       - uses: actions/checkout@v6
         with:
@@ -47,9 +34,18 @@ jobs:
           pnpm format:check
           pnpm db:check
       - name: Testes unitários, integrações e migrations PostgreSQL
-        run: pnpm test:postgres
-        env:
-          DOMINAR_TEST_ADMIN_URL: postgresql://dominar_ci@127.0.0.1:5432/postgres
-          PGPASSWORD: somente-ci
+        shell: bash
+        run: |
+          export POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          postgres="$(docker run --rm --detach --publish 127.0.0.1::5432 --env POSTGRES_USER=dominar_ci --env POSTGRES_PASSWORD postgres:17)"
+          trap 'docker stop "$postgres" >/dev/null 2>&1 || true' EXIT
+          for attempt in {1..30}; do
+            if docker exec "$postgres" pg_isready -h 127.0.0.1 -U dominar_ci -d postgres >/dev/null 2>&1; then break; fi
+            if [[ "$attempt" == 30 ]]; then echo "PostgreSQL indisponível"; exit 1; fi
+            sleep 1
+          done
+          address="$(docker port "$postgres" 5432/tcp)"
+          DOMINAR_TEST_ADMIN_URL="postgresql://dominar_ci@$address/postgres" PGPASSWORD="$POSTGRES_PASSWORD" pnpm test:postgres
       - name: Build de produção
         run: pnpm build
