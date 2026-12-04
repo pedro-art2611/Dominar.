@@ -15,7 +15,7 @@ Dominar. é um projeto pessoal de gestão de veículos, com foco inicial em moto
 ## Validação e Git
 
 - Confirme o checkout, a conta pessoal, o `origin` e a base remota antes de publicar. Preserve o histórico da branch quando ela já existir.
-- Trabalhe na branch da entrega. Na Sprint 05, use `feature/garage`. Faça commits semânticos em português com escopo coerente.
+- Trabalhe na branch da entrega. Faça commits semânticos em português com escopo coerente.
 - Execute lint, typecheck, formatação e build antes de versionar. Valide o comportamento afetado, inspecione o diff, a lista de arquivos e o status.
 - Revise os arquivos versionados antes de cada push. Publique cada commit relevante e validado, configure o upstream no primeiro push e confirme a branch remota. Informe se faltar um `origin` pessoal verificável.
 - Preserve a `main`. Merge e deploy exigem autorização. Use pushes normais e preserve o histórico remoto.
@@ -35,5 +35,11 @@ Dominar. é um projeto pessoal de gestão de veículos, com foco inicial em moto
 
 - Obtenha o proprietário na sessão server-side e preserve as chaves compostas ao vincular veículo, plano, oferta ou equipamento.
 - Use centavos inteiros. O orçamento usa só a oferta de referência e separa reservas de despesas. Preserve a distinção entre zero e valor desconhecido.
-- Preserve o histórico de planos encerrados e equipamentos que saíram de uso. Equipamentos vinculados preservam o identificador do inventário. A integração financeira futura deve evitar lançar o mesmo custo duas vezes.
+- Preserve o histórico de planos encerrados e equipamentos que saíram de uso. Equipamentos vinculados preservam o identificador do inventário. Compras realizadas usam a origem existente e mantêm as estimativas separadas.
 - Para validar o domínio, use contas sintéticas e PostgreSQL local descartável. Registre evidências renderizadas do planejamento e inventário em desktop e mobile.
+
+## Financeiro
+
+- Use naturezas distintas, centavos inteiros e datas efetivas. Derive saldos e mantenha o mesmo conjunto de despesas operacionais para cartões e gráficos.
+- Preserve a idempotência, as chaves por proprietário e a ordem das travas. Toda correção deve revalidar saldos, manter a origem e guardar a revisão anterior.
+- Valide concorrência e atualização de banco no PostgreSQL local descartável. Use apenas dados sintéticos na prévia, nos testes e nas capturas.

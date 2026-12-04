@@ -13,7 +13,7 @@ A garagem acompanha veículos planejados, ativos e vendidos, preservando o regis
 - Represente dinheiro com precisão decimal ou unidades inteiras da menor fração da moeda. Evite ponto flutuante em armazenamento e cálculos monetários.
 - Indique indisponibilidade quando faltarem registros para inferir consumo, quilometragem ou despesas. Mostre zero quando os registros sustentarem esse valor.
 
-A garagem registra a propriedade e a leitura inicial do odômetro. O modelo financeiro e as métricas de uso serão detalhados junto dos domínios que produzirem esses registros.
+A garagem registra a propriedade e a leitura inicial do odômetro. A Sprint 07 registra as movimentações financeiras. As métricas de uso evoluem com abastecimentos e manutenção.
 
 ## Planejamento e inventário
 
@@ -21,4 +21,12 @@ Um veículo desejado da garagem pode ter um plano aberto com várias ofertas. O 
 
 O inventário reúne equipamentos pessoais e itens associados a veículos. As situações são Planejado, Possuído, Vendido e Descartado. Vincular um item existente preserva o seu identificador. Enquanto o plano estiver aberto, apenas o equipamento ainda planejado entra no custo futuro. Ao atualizar um equipamento para Possuído, o valor estimado e o valor de aquisição podem ser mantidos lado a lado.
 
-A conclusão ativa o veículo e preserva o orçamento previsto no histórico. Cancelar preserva o plano e o orçamento associado. Os valores de venda e compra desta etapa são referências de planejamento. A futura escrituração financeira deverá decidir se e quando criar um lançamento associado ao identificador do item original.
+A conclusão ativa o veículo e preserva o orçamento previsto no histórico. Cancelar preserva o plano e o orçamento associado. Os valores de venda e compra desta etapa são referências de planejamento. O proprietário pode registrar a aquisição efetiva no financeiro usando o identificador do veículo ou equipamento existente.
+
+## Financeiro realizado
+
+O fluxo líquido do período soma recebimentos de empréstimos e vendas e deduz compras de veículos, despesas operacionais, amortizações e juros pagos. Aportes e retiradas aparecem no histórico de suas reservas e ficam fora do fluxo. Uma retirada pode acompanhar a despesa efetiva na mesma operação. A despesa entra uma vez nos indicadores.
+
+A compra de equipamento é despesa operacional, classificada em Equipamentos ou Acessórios a partir do inventário. A compra de veículo é um evento patrimonial. No plano, os desembolsos vinculados aparecem ao lado do orçamento original. O restante previsto abate a linha correspondente até sua estimativa, separa reservas e mantém o custo desconhecido quando faltam estimativas de itens ainda pendentes. Orçamento disponível e venda prevista são recursos estimados.
+
+O empréstimo mostra saldo do principal recebido menos amortizações, com juros pagos e parcela planejada apresentados separadamente. A reserva mostra aportes menos retiradas e progresso frente à meta opcional. A aplicação exibe o fluxo dos lançamentos registrados no período. O saldo bancário fica fora do produto.
