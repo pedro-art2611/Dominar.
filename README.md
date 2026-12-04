@@ -2,7 +2,7 @@
 
 **Sua moto. Seus custos. Seu controle.**
 
-Aplicação pessoal para acompanhar o ciclo de vida de veículos, com foco inicial em motocicletas. O projeto inclui a página inicial, o shell responsivo, a visão geral, a garagem vazia e um dashboard demonstrativo isolado. A evolução dos módulos está no [roadmap](ROADMAP.md).
+Aplicação pessoal para acompanhar o ciclo de vida de veículos, com foco inicial em motocicletas. O projeto inclui a página inicial, o shell responsivo, a visão geral, a garagem multiveículos e um dashboard demonstrativo isolado. A evolução dos módulos está no [roadmap](ROADMAP.md).
 
 ## Execução local
 
@@ -37,7 +37,7 @@ Para validar o build, confira ambas as rotas em desktop, tablet e mobile. Verifi
    node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('base64url'))"
    ```
 
-3. Use `pnpm db:generate --name <nome>` após editar o schema, revise o SQL e execute `pnpm db:check`. A migration inicial já está versionada. Com o banco de destino confirmado, rode `pnpm db:migrate`. Aplique migrations no Neon somente após autorização explícita do proprietário. A aplicação não executa migrations na inicialização.
+3. Use `pnpm db:generate --name <nome>` após editar o schema, revise o SQL e execute `pnpm db:check`. As migrations `0000_auth-inicial` e `0001_garagem` já estão versionadas. Com o banco de destino confirmado, rode `pnpm db:migrate`. Aplique migrations no Neon somente após autorização explícita do proprietário. A aplicação não executa migrations na inicialização.
 4. Crie a primeira conta em um terminal local com acesso ao banco, usando o script abaixo. O cadastro pelo navegador e pela API está fechado. Se uma conta já existir, o comando termina sem cadastrar outra.
 
    ```powershell
@@ -60,9 +60,15 @@ Para validar o build, confira ambas as rotas em desktop, tablet e mobile. Verifi
    }
    ```
 
-5. Rode `pnpm dev`, abra a mesma origem indicada em `BETTER_AUTH_URL` e entre em `/login`. Para reproduzir em outra máquina, use o mesmo lockfile, crie seu próprio `.env.local` e aplique as migrations ao banco dedicado daquela instalação. Execute o bootstrap só se o banco ainda estiver vazio.
+5. Rode `pnpm dev`, abra a mesma origem indicada em `BETTER_AUTH_URL` e entre em `/login`. Para reproduzir em outra máquina, use o mesmo lockfile, crie seu próprio `.env.local` e aplique as migrations em ordem ao banco dedicado daquela instalação. Execute o bootstrap só se o banco ainda estiver vazio.
 
 HTTPS é obrigatório fora do loopback. Se a aplicação usa `http://localhost:3000`, abra esse endereço exato. Para usar `http://127.0.0.1:3000`, configure essa origem em vez de `localhost`.
+
+## Garagem
+
+Após entrar, abra `/garagem` para cadastrar, filtrar e editar veículos. Em cada detalhe, a aquisição pode ativar um planejado, e a venda encerra o ciclo de um ativo. O seletor do cabeçalho usa os ativos da sua conta. A escolha aparece em `/visao-geral` e é preservada por proprietário.
+
+Para repetir os testes de integração, aplique as duas migrations em um PostgreSQL descartável em `127.0.0.1`, com database de nome iniciado por `dominar_garage_test_`. Defina `DOMINAR_GARAGE_TEST_DATABASE_URL` apenas no ambiente do processo e execute `pnpm test`. O teste usa identificadores sintéticos e remove somente as contas que ele próprio criou. Sem essa variável, a suíte executa os testes unitários e pula a integração. Para reproduzir a atualização, prepare primeiro a migration inicial e confirme que uma conta sintética já existente continua disponível após aplicar `0001_garagem`.
 
 ## Stack e estrutura
 

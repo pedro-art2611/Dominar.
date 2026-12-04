@@ -2,7 +2,7 @@
 
 Dominar. reúne registros de propriedade e uso de veículos em uma garagem pessoal. O foco inicial são motocicletas, com espaço para veículos a combustão e elétricos. A gestão financeira pessoal ampla fica fora do escopo atual.
 
-A garagem deverá acompanhar veículos planejados, ativos e vendidos, preservando o histórico patrimonial. O produto inclui planejamento de aquisição, EPIs e acessórios, despesas e reservas, empréstimos e amortizações, abastecimentos, consumo, odômetro, manutenções, revisões, componentes, personalizações, seguro, sinistros, documentação e relatórios. A garagem 3D complementará a experiência de acompanhamento.
+A garagem acompanha veículos planejados, ativos e vendidos, preservando o registro patrimonial após a venda. Mais de um veículo pode estar ativo. A seleção de um deles só define o que aparece no painel. O produto inclui planejamento de aquisição, EPIs e acessórios, despesas e reservas, empréstimos e amortizações, abastecimentos, consumo, odômetro, manutenções, revisões, componentes, personalizações, seguro, sinistros, documentação e relatórios. A garagem 3D complementará a experiência de acompanhamento.
 
 ## Regras financeiras
 
@@ -13,4 +13,4 @@ A garagem deverá acompanhar veículos planejados, ativos e vendidos, preservand
 - Represente dinheiro com precisão decimal ou unidades inteiras da menor fração da moeda. Evite ponto flutuante em armazenamento e cálculos monetários.
 - Indique indisponibilidade quando faltarem registros para inferir consumo, quilometragem ou despesas. Mostre zero quando os registros sustentarem esse valor.
 
-A primeira entrega é a fundação visual e técnica. O modelo financeiro será detalhado junto dos casos de uso que exigirem persistência.
+A garagem registra a propriedade e a leitura inicial do odômetro. O modelo financeiro e as métricas de uso serão detalhados junto dos domínios que produzirem esses registros.

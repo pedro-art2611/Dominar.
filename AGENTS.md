@@ -15,7 +15,7 @@ Dominar. é um projeto pessoal de gestão de veículos, com foco inicial em moto
 ## Validação e Git
 
 - Confirme o checkout, a conta pessoal, o `origin` e a base remota antes de publicar. Preserve o histórico da branch quando ela já existir.
-- Trabalhe na branch da entrega. Na Sprint 04, use `feature/persistence-auth`. Faça commits semânticos em português com escopo coerente.
+- Trabalhe na branch da entrega. Na Sprint 05, use `feature/garage`. Faça commits semânticos em português com escopo coerente.
 - Execute lint, typecheck, formatação e build antes de versionar. Valide o comportamento afetado, inspecione o diff, a lista de arquivos e o status.
 - Revise os arquivos versionados antes de cada push. Publique cada commit relevante e validado, configure o upstream no primeiro push e confirme a branch remota. Informe se faltar um `origin` pessoal verificável.
 - Preserve a `main`. Merge e deploy exigem autorização. Use pushes normais e preserve o histórico remoto.
@@ -27,5 +27,6 @@ Dominar. é um projeto pessoal de gestão de veículos, com foco inicial em moto
 - Mantenha credenciais, arquivos de ambiente privados, documentos, apólices, placas, chassis, CPFs e dados financeiros reais fora do Git.
 - Use `.env.example` apenas com nomes de variáveis e exemplos seguros. Mantenha dados demonstrativos isolados dos dados reais.
 - Autorize cada leitura ou mutação privada no servidor. Use `requireSession()` nas páginas e derive o usuário da sessão do servidor para novas operações. A demonstração usa apenas a fixture sintética.
+- Mantenha o escopo por proprietário nas leituras e mutações da garagem. Separe o status de propriedade da seleção atual e preserve os registros vendidos. Teste isolamento com contas sintéticas em uma database descartável antes de publicar mudanças no domínio.
 - Preserve o cadastro público desativado. A primeira conta usa a ferramenta local `pnpm auth:create-owner` após a migration. Mantenha senhas e segredos fora do Git, dos argumentos de linha de comando e dos logs.
 - Revise o SQL e o histórico das migrations. Use somente banco e credenciais dedicados ao Dominar. A aplicação de migrations remotas e o provisionamento de recursos pagos exigem autorização explícita.
