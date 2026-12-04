@@ -1,3 +1,4 @@
+import { acquisitionRepository } from "../src/features/acquisition/repository.ts";
 import { reconcilePlan } from "../src/features/finance/reconciliation.ts";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -265,6 +266,96 @@ test(
         ).rows[0].cents,
         100000,
       );
+      const linked = (await own.journal()).find(
+        ({ description }) => description === "Manutenção sintética",
+      );
+      await assert.rejects(
+        run("correct", {
+          entryId: linked.id,
+          revision: linked.revision,
+          reason: "Antes do aporte",
+          cents: "600",
+          occurredOn: "2026-01-09",
+        }),
+        /saldo/,
+      );
+      assert.equal((await own.byId(linked.id)).occurredOn, on);
+      assert.equal((await own.byId(withdrawal.id)).occurredOn, on);
+      const request = randomUUID();
+      const correction = {
+        entryId: linked.id,
+        revision: linked.revision,
+        reason: "Data do comprovante",
+        cents: "600",
+        occurredOn: "2026-01-11",
+      };
+      await run("correct", correction, request);
+      assert.equal(await run("correct", correction, request), "replayed");
+      const changed = await own.byId(withdrawal.id);
+      assert.equal(changed.occurredOn, "2026-01-11");
+      assert.equal(changed.revision, 1);
+      await assert.rejects(
+        run("correct", {
+          entryId: withdrawal.id,
+          revision: 0,
+          reason: "Revisão antiga",
+          cents: "700",
+        }),
+        /já mudou/,
+      );
+      const audit = (
+        await pool.query(
+          "select previous from finance_operation where owner_id=$1 and id=$2",
+          [owner, request],
+        )
+      ).rows[0].previous;
+      assert.equal(audit.occurredOn, on);
+      assert.equal(audit.linked.id, withdrawal.id);
+      assert.equal(
+        summarizeFinance(await own.journal()).operating,
+        closed.operating + 15001,
+      );
+      const acquisition = acquisitionRepository(db, owner);
+      const {
+        rows: [helmet],
+      } = await pool.query(
+        "insert into equipment(owner_id,name,category,status,quantity,estimated_cents) values ($1,'Capacete para o plano','helmet','planned',1,10000) returning id",
+        [owner],
+      );
+      await acquisition.attachEquipment(plan.id, helmet.id);
+      await pool.query(
+        "insert into acquisition_offer(owner_id,plan_id,title,price_cents,additional_cents,status,reference) values ($1,$2,'Oferta de teste',1600000,5000,'available',true)",
+        [owner, plan.id],
+      );
+      await run("equipment_purchase", {
+        equipmentId: helmet.id,
+        planId: plan.id,
+        cents: "80",
+      });
+      await run("expense", {
+        planId: plan.id,
+        category: "documentation",
+        cents: "40",
+      });
+      await acquisition.closePlan(plan.id, "acquired");
+      const frozen = await acquisition.detail(plan.id);
+      const planLedger = await own.planEntries(plan.id);
+      const reconciled = reconcilePlan(
+        planLedger,
+        frozen.items,
+        frozen.summary,
+        true,
+        frozen.plan.closedBudget.includedItemIds,
+        frozen.selected.additionalCents,
+      );
+      assert.equal(frozen.summary.expensesCents, 1615000);
+      assert.equal(reconciled.realized, 1612000);
+      assert.equal(reconciled.remaining, 1000);
+      assert.equal(
+        planLedger.filter(({ equipmentId }) => equipmentId === helmet.id)
+          .length,
+        1,
+      );
     } finally {
       await pool.query('delete from "user" where id = any($1)', [
         [owner, other],
@@ -322,5 +413,65 @@ test("orçamento restante concilia linhas conhecidas e mantém reservas separada
       false,
     ).remaining,
     null,
+  );
+});
+
+test("compra de equipamento encerra a linha prevista e adicionais da oferta conciliam só despesas sem item", () => {
+  const items = [
+    {
+      id: "capacete",
+      category: "protection",
+      status: "planned",
+      equipmentId: "equip",
+      equipmentStatus: "planned",
+      quantity: 1,
+      unitCents: 10000,
+    },
+    {
+      id: "frete",
+      category: "transport",
+      status: "planned",
+      equipmentId: null,
+      quantity: 1,
+      unitCents: 6000,
+    },
+  ];
+  const original = { vehicleCents: 100000, expensesCents: 121000 };
+  const amount = (kind, cents, itemId = null) => ({ kind, cents, itemId });
+  const entries = [
+    amount("vehicle_purchase", 98000),
+    amount("equipment_purchase", 8000, "capacete"),
+    amount("expense", 4000),
+    amount("expense", 3000, "frete"),
+  ];
+  assert.deepEqual(
+    reconcilePlan(entries, items, original, true, ["capacete", "frete"], 5000),
+    { realized: 113000, vehiclePaid: 98000, remaining: 4000 },
+  );
+  assert.equal(
+    reconcilePlan(entries, items, original, true, undefined, 5000).remaining,
+    4000,
+  );
+  assert.equal(
+    reconcilePlan(
+      [...entries, amount("expense", 5000)],
+      items,
+      original,
+      true,
+      undefined,
+      5000,
+    ).remaining,
+    3000,
+  );
+  assert.equal(original.expensesCents, 121000);
+  assert.equal(
+    reconcilePlan([], [], { vehicleCents: null, expensesCents: 0 }, false)
+      .remaining,
+    null,
+  );
+  assert.equal(
+    reconcilePlan([], [], { vehicleCents: 0, expensesCents: 0 }, false)
+      .remaining,
+    0,
   );
 });

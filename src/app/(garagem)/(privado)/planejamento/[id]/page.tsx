@@ -83,6 +83,7 @@ export default async function AcquisitionPage({
     summary,
     Boolean(selected),
     plan.closedBudget?.includedItemIds,
+    selected?.additionalCents,
   );
   const financialHref = "/financeiro?secao=movimentacoes&plano=" + plan.id;
   const budgetLines = [
@@ -192,6 +193,11 @@ export default async function AcquisitionPage({
           >
             Registrar compra efetiva
           </ButtonLink>
+        )}
+        {plan.status !== "cancelled" && Boolean(selected?.additionalCents) && (
+          <a className="purchase-link" href={financialHref + "&novo=expense"}>
+            Registrar pagamento de adicionais da oferta
+          </a>
         )}
         {realizedEntries.map((entry) => (
           <a

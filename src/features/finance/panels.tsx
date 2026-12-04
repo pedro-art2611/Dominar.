@@ -203,7 +203,11 @@ export function MovementForms({
             vehicleField,
             planField,
             {
-              ...select("itemId", "Item previsto correspondente", itemOptions),
+              ...select(
+                "itemId",
+                "Item previsto (em branco para adicionais da oferta)",
+                itemOptions,
+              ),
               value: selectedItem?.id,
             },
           ]}

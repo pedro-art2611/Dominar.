@@ -459,6 +459,7 @@ export function financeRepository(db: Database, ownerId: string) {
             await getEquipment(tx, old.equipmentId),
             fields,
           );
+        let movedPartner: FinanceEntry | undefined;
         if (old.kind === "reserve_withdrawal" || old.kind === "expense") {
           const [related] = await tx
             .select()
@@ -473,26 +474,39 @@ export function financeRepository(db: Database, ownerId: string) {
                 ),
               ),
             );
-          if (
-            related &&
-            (fields.occurredOn !== related.occurredOn ||
-              (old.kind === "expense"
+          if (related) {
+            if (
+              old.kind === "expense"
                 ? fields.cents > related.cents
-                : fields.cents < related.cents))
-          )
-            throw new InputError(
-              "A operação vinculada exige a mesma data e uma despesa dentro do valor retirado.",
-            );
+                : fields.cents < related.cents
+            )
+              throw new InputError(
+                "A despesa vinculada precisa caber no valor retirado.",
+              );
+            if (fields.occurredOn !== related.occurredOn) {
+              await tx
+                .update(financeEntry)
+                .set({
+                  occurredOn: fields.occurredOn,
+                  revision: related.revision + 1,
+                })
+                .where(entryKey(related.id));
+              movedPartner = related;
+            }
+          }
         }
         await tx
           .update(financeEntry)
           .set({ ...fields, revision: old.revision + 1 })
           .where(entryKey(old.id));
         if (old.loanId) await validateLoan(tx, old.loanId);
-        if (old.reserveId) await validateReserve(tx, old.reserveId);
+        const reserveId = old.reserveId ?? movedPartner?.reserveId;
+        if (reserveId) await validateReserve(tx, reserveId);
         await tx
           .update(financeOperation)
-          .set({ previous: { ...old, reason: command.reason } })
+          .set({
+            previous: { ...old, reason: command.reason, linked: movedPartner },
+          })
           .where(
             and(
               eq(financeOperation.ownerId, ownerId),
