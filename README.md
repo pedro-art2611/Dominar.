@@ -90,7 +90,7 @@ Para executar a integração financeira, aplique as migrations em um PostgreSQL 
 
 Para reproduzir a pipeline, use um PostgreSQL descartável em 127.0.0.1 e informe `DOMINAR_TEST_ADMIN_URL` no ambiente do processo com a conexão à database `postgres` e uma role de testes com permissão para criar databases. Execute `pnpm test:postgres`. O script instala as migrations em bancos vazios, confere a evolução por etapas e remove as três databases que criou. O GitHub Actions usa um serviço PostgreSQL efêmero.
 
-Consulte o [procedimento de homologação do Neon pessoal](docs/homologacao-neon.md) e o [backlog visual da V1](docs/design/backlog.md).
+O Neon development foi homologado no PostgreSQL 18. O CI valida instalação, atualização e a restauração de um backup sintético nessa mesma versão principal. Para isolar o ambiente de uso pessoal em cada máquina, consulte o [procedimento de homologação do Neon pessoal](docs/homologacao-neon.md) e o [backlog visual da V1](docs/design/backlog.md).
 
 ## Stack e estrutura
 
