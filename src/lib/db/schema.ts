@@ -1,5 +1,18 @@
+import { sql } from "drizzle-orm";
+import {
+  ownershipStatuses,
+  powertrains,
+  vehicleTypes,
+} from "../../features/garage/model.ts";
 import {
   boolean,
+  check,
+  date,
+  foreignKey,
+  integer,
+  pgEnum,
+  uuid,
+  varchar,
   index,
   pgTable,
   text,
@@ -75,4 +88,76 @@ export const verification = pgTable(
     updatedAt: dateTime("updated_at").notNull().defaultNow(),
   },
   (table) => [index("verification_identifier_idx").on(table.identifier)],
+);
+
+export const ownershipStatus = pgEnum("ownership_status", ownershipStatuses);
+export const garageVehicleType = pgEnum("vehicle_type", vehicleTypes);
+export const garagePowertrain = pgEnum("vehicle_powertrain", powertrains);
+
+export const vehicle = pgTable(
+  "vehicle",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    nickname: varchar("nickname", { length: 80 }),
+    make: varchar("make", { length: 80 }),
+    model: varchar("model", { length: 80 }),
+    trim: varchar("trim", { length: 100 }),
+    manufactureYear: integer("manufacture_year"),
+    modelYear: integer("model_year"),
+    type: garageVehicleType("type"),
+    powertrain: garagePowertrain("powertrain"),
+    status: ownershipStatus("status").notNull(),
+    initialOdometerKm: integer("initial_odometer_km"),
+    acquiredOn: date("acquired_on"),
+    soldOn: date("sold_on"),
+    notes: varchar("notes", { length: 1000 }),
+    createdAt: dateTime("created_at").notNull().defaultNow(),
+    updatedAt: dateTime("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    unique("vehicle_owner_id_unique").on(table.ownerId, table.id),
+    index("vehicle_owner_status_idx").on(table.ownerId, table.status),
+    check(
+      "vehicle_identification_check",
+      sql`coalesce(nullif(btrim(${table.model}), ''), nullif(btrim(${table.nickname}), '')) is not null`,
+    ),
+    check(
+      "vehicle_years_check",
+      sql`(${table.manufactureYear} between 1886 and 2100 or ${table.manufactureYear} is null) and (${table.modelYear} between 1886 and 2100 or ${table.modelYear} is null)`,
+    ),
+    check(
+      "vehicle_odometer_check",
+      sql`${table.initialOdometerKm} between 0 and 9999999`,
+    ),
+    check(
+      "vehicle_acquisition_status_check",
+      sql`${table.status} <> 'planned' or ${table.acquiredOn} is null`,
+    ),
+    check(
+      "vehicle_sale_status_check",
+      sql`${table.status} = 'sold' or ${table.soldOn} is null`,
+    ),
+    check(
+      "vehicle_ownership_dates_check",
+      sql`${table.acquiredOn} <= ${table.soldOn}`,
+    ),
+  ],
+);
+
+export const garageSelection = pgTable(
+  "garage_selection",
+  {
+    ownerId: text("owner_id").primaryKey(),
+    vehicleId: uuid("vehicle_id").notNull(),
+  },
+  (table) => [
+    foreignKey({
+      name: "garage_selection_owner_vehicle_fk",
+      columns: [table.ownerId, table.vehicleId],
+      foreignColumns: [vehicle.ownerId, vehicle.id],
+    }).onDelete("cascade"),
+  ],
 );

@@ -8,6 +8,13 @@
       "when": 1796399456021,
       "tag": "0000_auth-inicial",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796401425365,
+      "tag": "0001_garagem",
+      "breakpoints": true
     }
   ]
 }
