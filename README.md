@@ -13,23 +13,60 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Abra [localhost:3000](http://localhost:3000). A aplicação atual roda sem configuração de ambiente. O build usa `next/font` para baixar e hospedar Sora e Inter junto com a aplicação.
+Abra [localhost:3000](http://localhost:3000). A página inicial e a demonstração funcionam sem configuração de banco. As rotas privadas exigem autenticação. O build usa `next/font` para baixar e hospedar Sora e Inter junto com a aplicação.
 
 ```sh
 pnpm lint
 pnpm typecheck
 pnpm format:check
+pnpm test
 pnpm build
 pnpm start
 ```
 
-Para avaliar o dashboard local, abra [Visão geral](http://localhost:3000/visao-geral) para o estado real vazio e [Demonstração](http://localhost:3000/demonstracao) para o cenário sintético. Na demonstração, alterne entre 30 e 90 dias, selecione uma categoria de gastos e use o atalho para voltar à garagem real.
+Para avaliar o dashboard local, entre pelo [login](http://localhost:3000/login) para acessar a [visão geral privada](http://localhost:3000/visao-geral) ou abra a [demonstração pública](http://localhost:3000/demonstracao) para o cenário sintético. Na demonstração, alterne entre 30 e 90 dias, selecione uma categoria de gastos e use o atalho para voltar à garagem real.
 
-Para validar o build, confira ambas as rotas em desktop, tablet e mobile. Verifique a rota ativa, o selo fixo da demonstração, a composição, fontes, rolagem horizontal, movimento reduzido e console. Teste a legenda, os menus e o drawer por teclado. Execute `node --test tests/dashboard-data.test.mjs` para conferir os totais, percentuais e o tratamento de zero.
+Para validar o build, confira ambas as rotas em desktop, tablet e mobile. Verifique a rota ativa, o selo fixo da demonstração, a composição, fontes, rolagem horizontal, movimento reduzido e console. Teste a legenda, os menus e o drawer por teclado. Execute `pnpm test` para conferir as validações do projeto.
+
+## PostgreSQL, migrations e primeira conta
+
+1. Use um PostgreSQL local exclusivo para desenvolvimento ou um projeto e uma database pessoais do Dominar no Neon, com uma role autorizada e o endereço direto. Use bancos e segredos distintos por ambiente.
+2. Copie `.env.example` para `.env.local`. Informe `DATABASE_URL` com a conexão PostgreSQL, `BETTER_AUTH_URL` com a origem exata utilizada no navegador e `BETTER_AUTH_SECRET` com um segredo aleatório de ao menos 32 caracteres. O comando abaixo gera um valor novo. Mantenha o resultado em local privado, fora do Git e de logs compartilhados.
+
+   ```sh
+   node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('base64url'))"
+   ```
+
+3. Use `pnpm db:generate --name <nome>` após editar o schema, revise o SQL e execute `pnpm db:check`. A migration inicial já está versionada. Com o banco de destino confirmado, rode `pnpm db:migrate`. Aplique migrations no Neon somente após autorização explícita do proprietário. A aplicação não executa migrations na inicialização.
+4. Crie a primeira conta em um terminal local com acesso ao banco, usando o script abaixo. O cadastro pelo navegador e pela API está fechado. Se uma conta já existir, o comando termina sem cadastrar outra.
+
+   ```powershell
+   $nome = Read-Host 'Nome'
+   $email = Read-Host 'E-mail'
+   $senha = Read-Host 'Senha de 14 a 128 caracteres' -AsSecureString
+   $ponteiro = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($senha)
+   $codificacaoAnterior = $OutputEncoding
+   try {
+     $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+     @{
+       name = $nome
+       email = $email
+       password = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ponteiro)
+     } | ConvertTo-Json -Compress | pnpm auth:create-owner
+   } finally {
+     [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ponteiro)
+     $OutputEncoding = $codificacaoAnterior
+     Remove-Variable senha
+   }
+   ```
+
+5. Rode `pnpm dev`, abra a mesma origem indicada em `BETTER_AUTH_URL` e entre em `/login`. Para reproduzir em outra máquina, use o mesmo lockfile, crie seu próprio `.env.local` e aplique as migrations ao banco dedicado daquela instalação. Execute o bootstrap só se o banco ainda estiver vazio.
+
+HTTPS é obrigatório fora do loopback. Se a aplicação usa `http://localhost:3000`, abra esse endereço exato. Para usar `http://127.0.0.1:3000`, configure essa origem em vez de `localhost`.
 
 ## Stack e estrutura
 
-Next.js com App Router, React, TypeScript strict, Tailwind CSS, ESLint, Prettier e Lucide React para os ícones. O pnpm usa o lockfile versionado para reproduzir instalações em outras máquinas.
+Next.js com App Router, React, TypeScript strict, Tailwind CSS, ESLint, Prettier e Lucide React para os ícones. A persistência e a conta pessoal usam PostgreSQL, Drizzle e Better Auth. O pnpm usa o lockfile versionado para reproduzir instalações em outras máquinas.
 
 - `src/app` concentra rotas, layout, composição e estilos globais.
 - `docs` reúne [produto](docs/produto.md), [arquitetura](docs/arquitetura.md) e [identidade visual](docs/design/identidade.md).

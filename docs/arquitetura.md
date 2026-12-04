@@ -19,12 +19,22 @@ A branch `feature/dashboard` partiu de `origin/feature/design-system` no commit 
 
 A branch `feature/design-system` partiu de `origin/feature/foundation` no commit `217b9b4`. A sincronização da fundação foi conferida antes da criação da branch. A `main` ainda não continha a Sprint 01.
 
+## Persistência e autenticação
+
+A Sprint 04 usa Drizzle ORM e driver `pg` em Node.js, compatíveis com PostgreSQL local e com o endereço direto do Neon. Conexões fora de loopback exigem TLS com validação de identidade do servidor. O Drizzle Kit versiona apenas `user`, `session`, `account` e `verification`, com chaves, unicidade e cascata para registros da conta. A migration e a reaplicação foram validadas em PostgreSQL local descartável. A homologação depende de um Neon pessoal dedicado e de autorização para aplicar o SQL remoto.
+
+O Better Auth valida as credenciais, gera o hash de senha, persiste sessões, verifica origem e aplica limite de tentativas por instância. O endpoint HTTP aceita apenas login por e-mail e saída. Em caso de sucesso, a resposta propaga os cookies sem devolver dados de sessão no corpo. Em falhas, a interface mostra mensagens genéricas. Os cookies de sessão são HttpOnly e SameSite Lax. Secure é obrigatório em HTTPS. A sessão é consultada no banco, com validade de sete dias e renovação conforme atividade após um dia. Endereços HTTP são aceitos somente em loopback.
+
+O método `requireSession()` resolve a identidade no servidor. Layout e páginas privadas chamam a verificação, com reutilização por requisição. As próximas operações server-side devem obter a identidade da sessão e filtrar registros por seu `userId`. O shell de demonstração é público, não recebe a identidade e continua usando unicamente a fixture sintética.
+
+A ferramenta `auth:create-owner` aceita dados via stdin e usa o fluxo de cadastro da biblioteca em uma instância local sem rota pública. Uma transação com trava impede duas criações iniciais simultâneas no mesmo banco. A aplicação pública bloqueia cadastro na configuração e no roteamento. O produto ainda não oferece recuperação de senha por e-mail.
+
 ## Evolução dos domínios
 
-- Modele múltiplos veículos por usuário. Preserve o vínculo entre veículo e seu histórico de propriedade, inclusive depois da venda.
+- Modele múltiplos veículos por usuário, com identificador estável por veículo. Preserve vínculos e histórico de propriedade, inclusive depois da venda.
 - Trate veículos planejados, ativos e vendidos de acordo com seu ciclo de vida. Mantenha aquisição planejada e eventos realizados distinguíveis.
-- Considere motorização elétrica e a combustão quando modelar entradas de energia, abastecimentos e indicadores.
+- Modele métricas compatíveis com veículos elétricos e a combustão. Mantenha dados desconhecidos opcionais e preserve a distinção entre zero e ausência de informação. O `VehicleSummary` atual é um modelo de apresentação do dashboard.
 - Valide permissões no servidor em cada leitura ou mutação de dados privados e aplique o escopo de usuário nas consultas. Separe fixtures sintéticas de dados reais.
 - Derive os indicadores dos registros persistidos e das [regras de produto](produto.md).
 
-Neon PostgreSQL, Drizzle e Better Auth entram quando houver persistência e autenticação. Lucide React é usado nos ícones do shell. As demais opções previstas são shadcn/ui, Motion, Recharts, Zod, Vitest, Playwright, Three.js, React Three Fiber e Drei. Recursos de infraestrutura e dependências entram conforme necessidades comprovadas.
+A fundação de PostgreSQL, Drizzle e Better Auth cobre persistência de identidade e sessão. Lucide React é usado nos ícones do shell. As demais opções previstas são shadcn/ui, Motion, Recharts, Zod, Vitest, Playwright, Three.js, React Three Fiber e Drei. Recursos de infraestrutura e dependências entram conforme necessidades comprovadas.
