@@ -1,0 +1,38 @@
+"use client";
+
+import { ArrowUpRight, LayoutDashboard, Warehouse } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const destinations = [
+  { href: "/visao-geral", label: "Visão geral", icon: LayoutDashboard },
+  { href: "/garagem", label: "Garagem", icon: Warehouse },
+];
+
+export function AppNavigation({ onNavigate }: { onNavigate?: () => void }) {
+  const pathname = usePathname();
+
+  return (
+    <nav aria-label="Navegação principal" className="shell-nav">
+      <ul>
+        {destinations.map(({ href, label, icon: Icon }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              aria-current={pathname === href ? "page" : undefined}
+              onNavigate={onNavigate}
+            >
+              <Icon size={19} aria-hidden="true" />
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <hr />
+      <Link href="/" className="shell-home-link" onNavigate={onNavigate}>
+        <ArrowUpRight size={18} aria-hidden="true" />
+        Página inicial
+      </Link>
+    </nav>
+  );
+}

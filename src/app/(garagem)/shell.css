@@ -1,0 +1,441 @@
+@reference "../globals.css";
+
+.app-shell {
+  --shell-nav-width: 16.5rem;
+  --shell-gutter: clamp(1rem, 2.45vw, 2.5rem);
+  --shell-header-height: 4.5rem;
+  min-height: 100svh;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 5;
+  top: 0.75rem;
+  left: var(--shell-gutter);
+  transform: translateY(-200%);
+  @apply rounded-control bg-primary px-4 py-3 font-semibold text-on-primary;
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.desktop-sidebar {
+  display: none;
+}
+
+.sidebar-brand {
+  display: flex;
+  min-height: var(--shell-header-height);
+  align-items: center;
+  padding-inline: 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.sidebar-content {
+  padding: 1.75rem 1rem;
+}
+
+.sidebar-garage {
+  margin-bottom: 1.35rem;
+}
+
+.section-label {
+  @apply mb-2 pl-2 text-xs font-semibold tracking-widest text-muted uppercase;
+}
+
+.vehicle-link {
+  @apply rounded-control flex min-w-0 items-center gap-2.5 border border-border bg-surface p-2.5 text-sm;
+}
+
+.vehicle-link:hover {
+  border-color: var(--color-accent-text);
+}
+
+.vehicle-link strong,
+.vehicle-link small {
+  display: block;
+}
+
+.vehicle-link small {
+  @apply text-xs text-muted;
+}
+
+.vehicle-link > svg:last-child {
+  @apply ml-auto shrink-0 text-muted;
+}
+
+.vehicle-icon {
+  @apply rounded-control grid size-9 shrink-0 place-items-center bg-surface-raised text-accent-text;
+}
+
+.shell-nav ul {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shell-nav a {
+  @apply rounded-control flex min-h-11 items-center gap-3.5 px-3.5 text-sm text-muted;
+}
+
+.shell-nav a:hover,
+.shell-nav a:active {
+  @apply bg-surface-raised text-text;
+}
+
+.shell-nav a[aria-current="page"] {
+  box-shadow: inset 3px 0 var(--color-primary);
+  background: linear-gradient(
+    95deg,
+    color-mix(in srgb, var(--color-primary) 24%, var(--color-surface-sunken)),
+    var(--color-surface)
+  );
+  @apply font-semibold text-text;
+}
+
+.shell-nav a[aria-current="page"] svg {
+  color: var(--color-accent-text);
+}
+
+.shell-nav hr {
+  margin-block: 1rem;
+  border-color: var(--color-border);
+}
+
+.shell-workspace {
+  min-width: 0;
+  background:
+    radial-gradient(
+      ellipse at 94% 0%,
+      color-mix(in srgb, var(--color-primary) 8%, transparent),
+      transparent 32rem
+    ),
+    var(--color-canvas);
+}
+
+.shell-header {
+  display: flex;
+  min-height: var(--shell-header-height);
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-inline: var(--shell-gutter);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header-leading,
+.mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.mobile-brand {
+  min-height: 2.75rem;
+}
+
+.header-context {
+  display: none;
+  @apply text-sm font-medium text-muted;
+}
+
+.shell-main {
+  display: grid;
+  width: min(100%, 91rem);
+  gap: 1rem;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 3vw, 2.25rem) var(--shell-gutter) 2rem;
+}
+
+.shell-main:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.page-title {
+  margin-bottom: 0.25rem;
+}
+
+.page-title h1 {
+  @apply font-heading text-2xl leading-tight font-bold tracking-tight sm:text-3xl;
+}
+
+.page-title p,
+.empty-state p,
+.spending-empty p,
+.action-empty p {
+  @apply mt-1.5 text-sm leading-relaxed text-muted;
+}
+
+.vehicle-trigger {
+  white-space: nowrap;
+}
+
+.vehicle-popover {
+  position: fixed;
+  inset: calc(var(--shell-header-height) - 0.35rem) var(--shell-gutter) auto
+    auto;
+  width: min(18rem, calc(100% - 2 * var(--shell-gutter)));
+  margin: 0;
+  padding: 1rem;
+  box-shadow: 0 14px 40px #0009;
+  @apply text-sm text-text;
+}
+
+.vehicle-popover p:first-child {
+  @apply font-semibold;
+}
+
+.vehicle-popover p + p {
+  @apply mt-1 text-muted;
+}
+
+.vehicle-popover .button {
+  margin-top: 0.75rem;
+}
+
+.mobile-drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(20rem, calc(100% - 2.75rem));
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  overflow: auto;
+  border-right: 1px solid var(--color-border);
+  @apply bg-surface-sunken text-text;
+}
+
+.mobile-drawer::backdrop {
+  background: #000a;
+}
+
+body:has(.mobile-drawer[open]) {
+  overflow: hidden;
+}
+
+.drawer-content {
+  min-height: 100%;
+  padding: 1rem;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.panel {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  @apply rounded-panel bg-surface;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 1.1rem 1.15rem 0;
+}
+
+.panel-heading h2 {
+  @apply font-heading text-base font-semibold tracking-tight sm:text-lg;
+}
+
+.badge {
+  @apply inline-flex items-center rounded-full bg-surface-raised px-2.5 py-1 text-xs font-semibold text-muted;
+}
+
+.badge--info {
+  color: var(--color-info);
+}
+
+.badge--error {
+  color: var(--color-error);
+}
+
+.indicators {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.indicator {
+  padding: clamp(0.65rem, 1.5vw, 1.15rem);
+  background: linear-gradient(
+    155deg,
+    var(--color-surface),
+    var(--color-surface-sunken)
+  );
+}
+
+.indicator dt {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2em;
+  @apply text-xs font-medium text-muted sm:text-sm;
+}
+
+.indicator dt svg {
+  flex: none;
+  color: var(--color-text);
+}
+
+.indicator dd {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.45rem;
+  @apply font-heading text-2xl leading-none font-bold tabular-nums sm:text-3xl;
+}
+
+.indicator small {
+  @apply font-sans text-xs leading-normal font-normal text-muted;
+}
+
+.overview-panels {
+  display: grid;
+  gap: 1rem;
+}
+
+.vehicle-panel {
+  background:
+    radial-gradient(
+      ellipse at 88% 95%,
+      color-mix(in srgb, var(--color-primary) 13%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(155deg, var(--color-surface), var(--color-surface-sunken));
+}
+
+.empty-state {
+  display: grid;
+  min-height: 13rem;
+  justify-items: start;
+  align-content: center;
+  padding: 1.35rem 1.15rem;
+}
+
+.empty-icon {
+  @apply rounded-control grid size-11 shrink-0 place-items-center border border-border bg-surface-raised text-accent-text;
+}
+
+.empty-state h3 {
+  margin-top: 0.8rem;
+}
+
+.empty-state h3,
+.spending-empty h3,
+.action-empty h3 {
+  @apply font-heading text-sm font-semibold sm:text-base;
+}
+
+.empty-state p {
+  max-width: 26rem;
+}
+
+.empty-state .button {
+  margin-top: 1rem;
+}
+
+.spending-empty,
+.action-empty {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1.1rem 1.15rem;
+}
+
+.spending-ring {
+  display: grid;
+  width: 4.4rem;
+  aspect-ratio: 1;
+  flex: none;
+  place-items: center;
+  border: 5px solid var(--color-border);
+  border-radius: 50%;
+  color: var(--color-muted);
+}
+
+.loading-state {
+  @apply grid gap-4 text-sm text-muted;
+}
+
+.skeleton {
+  min-height: 12rem;
+  background: var(--color-surface-raised);
+}
+
+@media (min-width: 42rem) {
+  .header-context {
+    display: inline;
+  }
+}
+
+@media (min-width: 48rem) {
+  .indicators {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .overview-panels {
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  }
+
+  .spending-empty {
+    min-height: 13rem;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+@media (min-width: 64rem) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: var(--shell-nav-width) minmax(0, 1fr);
+  }
+
+  .desktop-sidebar {
+    position: sticky;
+    top: 0;
+    display: block;
+    height: 100svh;
+    overflow: auto;
+    border-right: 1px solid var(--color-border);
+    background: var(--color-surface-sunken);
+  }
+
+  .mobile-navigation,
+  .mobile-brand {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button,
+  .shell-nav a,
+  .vehicle-link {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .mobile-drawer[open] {
+    animation: drawer-enter 160ms ease-out;
+  }
+
+  @keyframes drawer-enter {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+}

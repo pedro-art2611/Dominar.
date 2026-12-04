@@ -1,4 +1,6 @@
+import { ArrowRight } from "lucide-react";
 import { Brand } from "../components/brand";
+import { ButtonLink } from "../components/ui";
 
 export default function Home() {
   return (
@@ -13,6 +15,9 @@ export default function Home() {
         <p className="mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
           Gestão pessoal de veículos, manutenção, custos e inventário.
         </p>
+        <ButtonLink href="/visao-geral" variant="primary" className="mt-7">
+          Abrir visão geral <ArrowRight size={17} aria-hidden="true" />
+        </ButtonLink>
       </div>
     </main>
   );
