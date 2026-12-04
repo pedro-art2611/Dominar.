@@ -451,3 +451,38 @@ body:has(.mobile-drawer[open]) {
 .app-shell:has(.dashboard--demo) .context-demo {
   display: inline;
 }
+
+.shell-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.session-action {
+  position: relative;
+}
+
+.session-action [role="alert"] {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  right: 0;
+  width: 14rem;
+  padding: 0.7rem;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-raised);
+  color: var(--color-error);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 26rem) {
+  .shell-header-actions:has(.session-action) .vehicle-trigger {
+    width: 2.75rem;
+    padding-inline: 0;
+  }
+
+  .shell-header-actions:has(.session-action) .vehicle-trigger span,
+  .shell-header-actions:has(.session-action) .vehicle-trigger svg:last-child {
+    display: none;
+  }
+}

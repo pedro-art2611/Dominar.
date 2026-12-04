@@ -1,3 +1,4 @@
+import { requireSession } from "../../../../lib/auth/server";
 import type { Metadata } from "next";
 import { ArrowLeft, Warehouse } from "lucide-react";
 import {
@@ -6,11 +7,12 @@ import {
   Card,
   EmptyState,
   PageHeading,
-} from "../../../components/ui";
+} from "../../../../components/ui";
 
 export const metadata: Metadata = { title: "Garagem | Dominar." };
 
-export default function GaragePage() {
+export default async function GaragePage() {
+  await requireSession();
   return (
     <>
       <PageHeading

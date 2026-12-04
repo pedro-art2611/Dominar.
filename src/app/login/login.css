@@ -1,0 +1,73 @@
+@reference "../globals.css";
+
+.login-screen {
+  padding: 1.25rem;
+}
+
+.login-panel {
+  width: min(100%, 29rem);
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  @apply rounded-panel;
+}
+
+.login-panel h1 {
+  @apply mt-7 font-heading text-2xl font-bold tracking-tight sm:text-3xl;
+}
+
+.login-description {
+  @apply mt-2 text-sm text-muted;
+}
+
+.login-form {
+  @apply mt-6 grid gap-2 text-sm;
+}
+
+.login-form label {
+  font-weight: 600;
+}
+
+.login-form input {
+  min-height: 2.875rem;
+  outline-offset: 3px;
+  @apply rounded-control border border-border bg-surface-sunken px-3 text-base;
+}
+
+.login-form input + label {
+  margin-top: 0.45rem;
+}
+
+.login-form .button {
+  margin-top: 0.65rem;
+}
+
+.login-form :disabled {
+  cursor: not-allowed;
+  opacity: 0.64;
+}
+
+.login-note,
+.login-error {
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-raised);
+  font-size: 0.875rem;
+}
+
+.login-note {
+  margin-top: 1rem;
+  color: var(--color-info);
+}
+
+.login-error {
+  color: var(--color-error);
+}
+
+.login-demo {
+  @apply mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-muted underline underline-offset-4;
+}
+
+.login-demo:hover {
+  color: var(--color-text);
+}

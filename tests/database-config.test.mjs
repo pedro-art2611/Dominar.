@@ -8,6 +8,7 @@ test("rejeita configurações sem indicar valores de entrada", () => {
     "https://invalid.example/db",
     "postgresql://127.0.0.1/db",
     "postgresql://user@127.0.0.1/",
+    "postgresql://user@127.0.0.1/db?host=db.invalid",
   ]) {
     assert.throws(() => databaseUrl(value), {
       message: "Configure DATABASE_URL com a conexão PostgreSQL do Dominar.",

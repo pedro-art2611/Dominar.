@@ -9,6 +9,7 @@ export function databaseUrl(value = process.env.DATABASE_URL) {
     !["postgres:", "postgresql:"].includes(url.protocol) ||
     !url.hostname ||
     !url.username ||
+    url.searchParams.has("host") ||
     url.pathname.length < 2 ||
     url.hash
   ) {

@@ -23,6 +23,7 @@ export function VehicleMenu() {
         type="button"
         className="button button--secondary vehicle-trigger"
         popoverTarget="vehicle-popover"
+        aria-label="Veículo ativo"
       >
         <Warehouse size={17} aria-hidden="true" />
         <span>Veículo ativo</span>
