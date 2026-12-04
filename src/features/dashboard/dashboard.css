@@ -244,7 +244,6 @@
 
 .legend-label {
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 .legend-label small {
@@ -368,6 +367,14 @@
 }
 
 @media (min-width: 80rem) {
+  .spending-panel {
+    container-type: inline-size;
+  }
+
+  .spending-chart .donut {
+    width: clamp(6rem, calc(100cqw - 13.25rem), 10rem);
+  }
+
   .spending-chart {
     grid-template-columns: auto minmax(0, 1fr);
     min-height: 14rem;
