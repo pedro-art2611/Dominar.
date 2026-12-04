@@ -1,3 +1,5 @@
+import type { Powertrain } from "../garage/model.ts";
+
 export const spendingCategories = [
   { id: "fuel", label: "Combustível", color: "var(--color-chart-fuel)" },
   {
@@ -19,14 +21,18 @@ export type Spending = Record<
 >;
 
 export type VehicleSummary = {
-  make: string;
-  model: string;
-  year: string;
-  trim: string;
-  odometerKm: number;
-  averageKmPerLiter: number;
-  since: string;
+  make?: string;
+  model?: string;
+  nickname?: string;
+  year?: string;
+  trim?: string;
+  odometerKm?: number;
+  initialOdometerKm?: number;
+  powertrain?: Powertrain;
+  averageKmPerLiter?: number;
+  since?: string;
   image?: string;
+  detailsHref?: string;
 };
 
 export type DashboardData = {

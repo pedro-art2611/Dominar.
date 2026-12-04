@@ -1,3 +1,4 @@
+import { powertrainLabels } from "../garage/model";
 import Image from "next/image";
 import {
   ImageOff,
@@ -99,7 +100,9 @@ export function Dashboard({
         <Card
           id="veiculo"
           className={
-            vehicle ? "vehicle-panel dashboard-vehicle" : "vehicle-panel"
+            vehicle
+              ? `vehicle-panel dashboard-vehicle${vehicle.image ? "" : " dashboard-vehicle--no-image"}`
+              : "vehicle-panel"
           }
           aria-labelledby="vehicle-title"
         >
@@ -109,12 +112,12 @@ export function Dashboard({
             <>
               <div className="panel-heading">
                 <h2 id="vehicle-title">Veículo ativo</h2>
-                <Badge tone="info">Garagem vazia</Badge>
+                <Badge tone="info">Sem seleção</Badge>
               </div>
               <EmptyState
                 icon={Warehouse}
-                title="Nenhum veículo na garagem"
-                description="Seu veículo ativo e o histórico dele aparecem aqui quando houver registros."
+                title="Nenhum veículo ativo"
+                description="Cadastre ou ative um veículo na garagem para acompanhar seus dados aqui."
               >
                 <ButtonLink href="/garagem" variant="primary">
                   Abrir garagem <ArrowRight size={17} aria-hidden="true" />
@@ -232,47 +235,83 @@ function VehicleStage({ vehicle }: { vehicle: VehicleSummary }) {
   const {
     make,
     model,
+    nickname,
     year,
     trim,
     odometerKm,
+    initialOdometerKm,
+    powertrain,
     averageKmPerLiter,
     since,
     image,
+    detailsHref,
   } = vehicle;
+  const summary = [
+    make,
+    nickname && model,
+    year,
+    powertrain && powertrainLabels[powertrain],
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const distance = odometerKm ?? initialOdometerKm;
+  const showConsumption =
+    averageKmPerLiter !== undefined && powertrain !== "electric";
 
   return (
     <>
       <div className="vehicle-details">
-        <h2 id="vehicle-title">{model}</h2>
-        <p>
-          {make} · {year} · <span className="whitespace-nowrap">{trim}</span>
-        </p>
+        <h2 id="vehicle-title">{nickname ?? model ?? "Veículo selecionado"}</h2>
+        {(summary || trim) && (
+          <p>
+            {summary}
+            {summary && trim && " · "}
+            {trim && (
+              <span className={image ? "whitespace-nowrap" : undefined}>
+                {trim}
+              </span>
+            )}
+          </p>
+        )}
         <Badge tone="success">Veículo ativo</Badge>
-        <dl className="vehicle-facts">
-          <div>
-            <dt>
-              <Gauge size={17} aria-hidden="true" />
-              Odômetro
-            </dt>
-            <dd>{formatDecimal(odometerKm)} km</dd>
-          </div>
-          <div>
-            <dt>
-              <Fuel size={17} aria-hidden="true" />
-              Consumo médio
-            </dt>
-            <dd>{formatDecimal(averageKmPerLiter)} km/l</dd>
-          </div>
-          <div>
-            <dt>
-              <CalendarDays size={17} aria-hidden="true" />
-              Na garagem desde
-            </dt>
-            <dd>
-              <time dateTime={since}>{formatDate(since)}</time>
-            </dd>
-          </div>
-        </dl>
+        {(distance !== undefined || showConsumption || since) && (
+          <dl className="vehicle-facts">
+            {distance !== undefined && (
+              <div>
+                <dt>
+                  <Gauge size={17} aria-hidden="true" />
+                  {odometerKm === undefined ? "Odômetro inicial" : "Odômetro"}
+                </dt>
+                <dd>{formatDecimal(distance)} km</dd>
+              </div>
+            )}
+            {showConsumption && (
+              <div>
+                <dt>
+                  <Fuel size={17} aria-hidden="true" />
+                  Consumo médio
+                </dt>
+                <dd>{formatDecimal(averageKmPerLiter)} km/l</dd>
+              </div>
+            )}
+            {since && (
+              <div>
+                <dt>
+                  <CalendarDays size={17} aria-hidden="true" />
+                  Na garagem desde
+                </dt>
+                <dd>
+                  <time dateTime={since}>{formatDate(since)}</time>
+                </dd>
+              </div>
+            )}
+          </dl>
+        )}
+        {detailsHref && (
+          <ButtonLink className="mt-4" href={detailsHref}>
+            Ver detalhes <ArrowRight size={16} aria-hidden="true" />
+          </ButtonLink>
+        )}
       </div>
       {image ? (
         <figure className="vehicle-figure">
@@ -289,7 +328,7 @@ function VehicleStage({ vehicle }: { vehicle: VehicleSummary }) {
       ) : (
         <div className="vehicle-art-fallback">
           <ImageOff size={24} aria-hidden="true" />
-          <p>Imagem do veículo indisponível</p>
+          <p>Veículo sem imagem</p>
         </div>
       )}
     </>

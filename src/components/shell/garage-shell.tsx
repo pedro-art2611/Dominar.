@@ -4,16 +4,21 @@ import type { ReactNode } from "react";
 import { Brand } from "../brand";
 import { AppNavigation } from "./app-navigation";
 import { MobileNavigation } from "./mobile-navigation";
-import { VehicleMenu } from "./vehicle-menu";
+import { VehicleMenu, type VehicleOption } from "./vehicle-menu";
 import { SignOutButton } from "./sign-out-button";
 
 export function GarageShell({
   children,
   authenticated = false,
+  vehicleOptions = [],
+  selectedId,
 }: {
   children: ReactNode;
   authenticated?: boolean;
+  vehicleOptions?: readonly VehicleOption[];
+  selectedId?: string;
 }) {
+  const selected = vehicleOptions.find(({ id }) => id === selectedId);
   return (
     <div className="app-shell">
       <a href="#conteudo" className="skip-link">
@@ -35,7 +40,10 @@ export function GarageShell({
               </span>
               <span>
                 <strong>Minha garagem</strong>
-                <small>Nenhum veículo</small>
+                <small>
+                  {selected?.label ??
+                    (authenticated ? "Nenhum veículo ativo" : "Nenhum veículo")}
+                </small>
               </span>
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
@@ -56,7 +64,7 @@ export function GarageShell({
             </span>
           </div>
           <div className="shell-header-actions">
-            <VehicleMenu />
+            <VehicleMenu options={vehicleOptions} selectedId={selectedId} />
             {authenticated && <SignOutButton />}
           </div>
         </header>

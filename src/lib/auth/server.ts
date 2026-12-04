@@ -3,7 +3,7 @@ import { getSessionCookie } from "better-auth/cookies";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { connectDatabase } from "../db/connection";
+import { getDatabase } from "../db/connection";
 import { authConfig } from "./config";
 import { cookiePrefix, createAuth } from "./instance";
 
@@ -14,7 +14,7 @@ export function getAuth() {
 
   try {
     const config = authConfig();
-    auth = createAuth(connectDatabase(config.connectionString).db, config);
+    auth = createAuth(getDatabase(config.connectionString), config);
     return auth;
   } catch {
     return null;

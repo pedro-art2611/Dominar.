@@ -1,0 +1,235 @@
+@reference "../../app/globals.css";
+
+.garage-heading,
+.garage-card-title,
+.garage-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.garage-buttons {
+  justify-content: flex-start;
+}
+
+.garage-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.garage-filters a {
+  @apply rounded-control inline-flex min-h-11 items-center gap-2 border border-border px-3 text-sm text-muted;
+}
+
+.garage-filters a:hover,
+.garage-filters [aria-current="page"] {
+  @apply border-accent-text bg-surface text-text;
+}
+
+.garage-filters span {
+  @apply text-xs text-muted tabular-nums;
+}
+
+.garage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+
+.garage-card {
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+}
+
+.garage-artwork {
+  display: grid;
+  min-height: 7rem;
+  place-items: center;
+  color: var(--color-accent-text);
+  background:
+    linear-gradient(
+      150deg,
+      transparent 64%,
+      color-mix(in srgb, var(--color-primary) 16%, transparent) 64.1% 64.5%,
+      transparent 64.6%
+    ),
+    linear-gradient(
+      150deg,
+      var(--color-surface-raised),
+      var(--color-surface-sunken)
+    );
+}
+
+.garage-card-content,
+.garage-detail-content,
+.garage-form-card {
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.garage-card-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.garage-card-content > .button {
+  margin-top: auto;
+}
+
+.garage-card-title {
+  width: 100%;
+  align-items: center;
+}
+
+.garage-card-title h2,
+.garage-notes h3 {
+  @apply font-heading text-lg font-semibold break-words;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.garage-card-subtitle,
+.garage-card-facts,
+.garage-notes p {
+  @apply text-sm text-muted;
+}
+
+.garage-card-subtitle,
+.garage-notes p,
+.garage-facts dd {
+  overflow-wrap: anywhere;
+}
+
+.garage-card-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+  margin-bottom: 0.4rem;
+}
+
+.garage-card-facts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.garage-form-card {
+  width: min(100%, 58rem);
+}
+
+.garage-form,
+.garage-field,
+.garage-field-grid,
+.garage-detail-content,
+.garage-facts {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+}
+
+.garage-field {
+  align-content: start;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.garage-field small,
+.garage-feedback--error {
+  color: var(--color-error);
+}
+
+.garage-field :is(input, select, textarea),
+.vehicle-picker select {
+  @apply rounded-control min-h-11 w-full border border-border bg-surface-sunken px-2.5 py-2 text-base font-normal text-text;
+  min-width: 0;
+}
+
+.garage-field [aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.garage-form :disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.garage-feedback {
+  @apply rounded-control border border-border bg-surface px-3 py-2 text-sm;
+}
+
+.garage-feedback:not(.garage-feedback--error) {
+  color: var(--color-success);
+}
+
+.garage-detail {
+  display: grid;
+  overflow: clip;
+}
+
+.garage-facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  @apply text-sm;
+}
+
+.garage-facts dt {
+  color: var(--color-muted);
+}
+
+.garage-facts dd {
+  @apply mt-1 font-semibold tabular-nums;
+}
+
+.garage-notes p {
+  margin-top: 0.3rem;
+  white-space: pre-wrap;
+}
+
+.garage-confirmation summary {
+  list-style: none;
+}
+
+.garage-confirmation summary::-webkit-details-marker {
+  display: none;
+}
+
+.garage-confirmation form {
+  @apply rounded-control mt-2 max-w-sm border border-border bg-surface p-3 text-sm;
+}
+
+.vehicle-picker {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.vehicle-picker .button {
+  margin-top: 0;
+}
+
+@media (min-width: 40rem) {
+  .garage-field-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .garage-detail {
+    grid-template-columns: minmax(10rem, 0.38fr) minmax(0, 1fr);
+  }
+}
+
+.garage-heading .page-title h1 {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 28rem) {
+  .garage-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

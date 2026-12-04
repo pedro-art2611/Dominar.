@@ -106,15 +106,6 @@
   color: var(--color-muted);
 }
 
-.badge--success {
-  color: var(--color-success);
-  background: color-mix(
-    in srgb,
-    var(--color-success) 11%,
-    var(--color-surface-sunken)
-  );
-}
-
 .vehicle-facts {
   display: grid;
   gap: 0.65rem;
@@ -407,5 +398,11 @@
   .period-options {
     right: auto;
     left: 0;
+  }
+}
+
+@media (min-width: 48rem) {
+  .dashboard-vehicle--no-image {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
   }
 }

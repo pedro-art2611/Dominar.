@@ -2,12 +2,26 @@
 
 import { ArrowRight, ChevronDown, FlaskConical, Warehouse } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import { useActionState, useEffect, useRef } from "react";
+import { selectGarageVehicle } from "../../features/garage/actions";
 import { ButtonLink } from "../ui";
 
-export function VehicleMenu() {
+export type VehicleOption = { id: string; label: string };
+
+export function VehicleMenu({
+  options = [],
+  selectedId,
+}: {
+  options?: readonly VehicleOption[];
+  selectedId?: string;
+}) {
   const popover = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const [state, action, pending] = useActionState(selectGarageVehicle, {});
+
+  useEffect(() => {
+    popover.current?.hidePopover();
+  }, [pathname, selectedId]);
 
   if (pathname === "/demonstracao") {
     return (
@@ -17,16 +31,20 @@ export function VehicleMenu() {
     );
   }
 
+  const selected = options.find(({ id }) => id === selectedId);
+
   return (
     <>
       <button
         type="button"
         className="button button--secondary vehicle-trigger"
         popoverTarget="vehicle-popover"
-        aria-label="Veículo ativo"
+        aria-label="Veículo selecionado"
       >
         <Warehouse size={17} aria-hidden="true" />
-        <span>Veículo ativo</span>
+        <span className="vehicle-picker-label">
+          {selected?.label ?? "Selecionar veículo"}
+        </span>
         <ChevronDown size={15} aria-hidden="true" />
       </button>
       <div
@@ -37,8 +55,46 @@ export function VehicleMenu() {
         aria-labelledby="vehicle-popover-title"
         className="panel vehicle-popover"
       >
-        <p id="vehicle-popover-title">Nenhum veículo ativo</p>
-        <p>Ainda não há veículos na sua garagem.</p>
+        <p id="vehicle-popover-title">
+          {options.length ? "Veículo selecionado" : "Nenhum veículo ativo"}
+        </p>
+        {options.length ? (
+          <form
+            key={selectedId}
+            action={action}
+            className="vehicle-picker"
+            aria-busy={pending}
+          >
+            <label className="sr-only" htmlFor="selected-vehicle">
+              Veículo ativo
+            </label>
+            <select
+              id="selected-vehicle"
+              name="vehicleId"
+              defaultValue={selectedId}
+            >
+              {options.map(({ id, label }) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            {state.error && (
+              <p role="alert" className="text-error">
+                {state.error}
+              </p>
+            )}
+            <button
+              type="submit"
+              className="button button--primary"
+              disabled={pending}
+            >
+              {pending ? "Selecionando…" : "Selecionar veículo"}
+            </button>
+          </form>
+        ) : (
+          <p>Cadastre ou ative um veículo na garagem para selecioná-lo.</p>
+        )}
         <ButtonLink
           href="/garagem"
           onNavigate={() => popover.current?.hidePopover()}

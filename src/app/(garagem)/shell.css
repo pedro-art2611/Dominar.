@@ -486,3 +486,24 @@ body:has(.mobile-drawer[open]) {
     display: none;
   }
 }
+
+.badge--success {
+  color: var(--color-success);
+  background: color-mix(
+    in srgb,
+    var(--color-success) 11%,
+    var(--color-surface-sunken)
+  );
+}
+
+.vehicle-picker-label {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vehicle-link small,
+.vehicle-details h2,
+.vehicle-details > p {
+  overflow-wrap: anywhere;
+}

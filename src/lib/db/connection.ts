@@ -16,3 +16,10 @@ export function connectDatabase(connectionString = databaseUrl()) {
 
   return { db: drizzle({ client: pool, schema }), pool };
 }
+
+let database: ReturnType<typeof connectDatabase>["db"] | undefined;
+
+export function getDatabase(connectionString?: string) {
+  database ??= connectDatabase(connectionString).db;
+  return database;
+}
