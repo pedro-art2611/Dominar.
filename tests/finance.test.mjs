@@ -1,3 +1,4 @@
+import { reconcilePlan } from "../src/features/finance/reconciliation.ts";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
@@ -272,3 +273,54 @@ test(
     }
   },
 );
+
+test("orçamento restante concilia linhas conhecidas e mantém reservas separadas", () => {
+  const items = [
+    {
+      id: "inspection",
+      category: "inspection",
+      status: "planned",
+      equipmentId: null,
+      quantity: 1,
+      unitCents: 10000,
+    },
+    {
+      id: "reserve",
+      category: "reserve",
+      status: "planned",
+      equipmentId: null,
+      quantity: 1,
+      unitCents: 5000,
+    },
+  ];
+  const original = {
+    vehicleCents: 1600000,
+    expensesCents: 1610000,
+    reserveCents: 5000,
+  };
+  const result = reconcilePlan(
+    [
+      { kind: "vehicle_purchase", cents: 1700000, itemId: null },
+      { kind: "expense", cents: 4000, itemId: "inspection" },
+    ],
+    items,
+    original,
+    false,
+    ["inspection", "reserve"],
+  );
+  assert.deepEqual(result, {
+    realized: 1704000,
+    vehiclePaid: 1700000,
+    remaining: 6000,
+  });
+  assert.equal(original.expensesCents, 1610000);
+  assert.equal(
+    reconcilePlan(
+      [],
+      [...items, { ...items[0], id: "unknown", unitCents: null }],
+      original,
+      false,
+    ).remaining,
+    null,
+  );
+});

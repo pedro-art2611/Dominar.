@@ -34,7 +34,8 @@ export async function saveVehicle(
       );
       if (!saved)
         return {
-          error: "O status mudou. Recarregue a página antes de editar.",
+          error:
+            "Atualize a página e confira o vínculo financeiro. Edite datas de compra ou venda pelo lançamento correspondente.",
         };
       savedId = current.id;
     } else {

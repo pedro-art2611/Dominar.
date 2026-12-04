@@ -35,9 +35,11 @@ import "./dashboard.css";
 export function Dashboard({
   data,
   demoControls,
+  financialScope,
 }: {
   data: DashboardData;
   demoControls?: ReactNode;
+  financialScope?: string;
 }) {
   const demo = Boolean(demoControls);
   const { spending, distanceKm, vehicle, upcoming, goals } = data;
@@ -51,7 +53,8 @@ export function Dashboard({
           description={
             demo
               ? "Indicadores e planejamento com dados sintéticos."
-              : "Indicadores e próximas ações da sua garagem."
+              : (financialScope ??
+                "Indicadores e próximas ações da sua garagem.")
           }
         />
         <div className="dashboard-controls">
@@ -72,12 +75,12 @@ export function Dashboard({
       <dl className="indicators" aria-label="Indicadores da garagem">
         <Indicator
           icon={Layers}
-          label="Gastos totais"
+          label={demo ? "Gastos totais" : "Despesas operacionais"}
           value={spendingSummary && formatMoney(spendingSummary.totalCents)}
         />
         <Indicator
           icon={Fuel}
-          label="Combustível"
+          label={demo ? "Combustível" : "Combustível ou energia"}
           value={spending && formatMoney(spending.fuel)}
         />
         <Indicator

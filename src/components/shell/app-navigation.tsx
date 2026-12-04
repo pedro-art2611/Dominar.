@@ -6,6 +6,7 @@ import {
   FlaskConical,
   LayoutDashboard,
   Package,
+  Wallet,
   Warehouse,
 } from "lucide-react";
 import Link from "next/link";
@@ -26,6 +27,7 @@ const destinations = [
     icon: Package,
     privateOnly: true,
   },
+  { href: "/financeiro", label: "Financeiro", icon: Wallet, privateOnly: true },
   { href: "/demonstracao", label: "Demonstração", icon: FlaskConical },
 ];
 

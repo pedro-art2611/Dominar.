@@ -38,6 +38,9 @@ import {
   formatDecimal,
 } from "../../../../../features/dashboard/dashboard-data";
 
+import { privateFinance } from "../../../../../features/finance/server";
+import { reconcilePlan } from "../../../../../features/finance/reconciliation";
+
 export const metadata: Metadata = {
   title: "Planejamento de aquisição | Dominar.",
 };
@@ -51,9 +54,11 @@ export default async function AcquisitionPage({
   const detail = await repo.detail(id);
   if (!detail) notFound();
   const { plan, offers, items, selected, steps, summary } = detail;
-  const [vehicles, inventory] = await Promise.all([
+  const finance = await privateFinance();
+  const [vehicles, inventory, realizedEntries] = await Promise.all([
     repo.vehicles(),
     repo.listEquipment(),
+    finance.planEntries(id),
   ]);
   const open = plan.status === "open";
   const desired = vehicles.filter(
@@ -72,12 +77,20 @@ export default async function AcquisitionPage({
   const done = steps.filter((step) => step.done).length;
   const labelFor = (key: string | null) =>
     vehicles.find((row) => row.id === key)?.label;
+  const realized = reconcilePlan(
+    realizedEntries,
+    items,
+    summary,
+    Boolean(selected),
+    plan.closedBudget?.includedItemIds,
+  );
+  const financialHref = "/financeiro?secao=movimentacoes&plano=" + plan.id;
   const budgetLines = [
     ["Estimativa do veículo", summary.vehicleCents],
     ["Itens previstos (sem reservas)", summary.itemsCents],
     ["Total das despesas previstas", summary.expensesCents],
     ["Reservas planejadas", summary.reserveCents],
-    ["Recursos disponíveis", summary.resourcesCents],
+    ["Recursos estimados", summary.resourcesCents],
     ["Capital total necessário", summary.capitalCents],
     ["Valor ainda necessário", summary.missingCents],
   ] as const;
@@ -131,6 +144,11 @@ export default async function AcquisitionPage({
             {money(plan.saleCents)}.
           </p>
         )}
+        <p className="purchase-subtitle">
+          Orçamento disponível informado: {money(plan.availableCents)}. A venda
+          prevista complementa a estimativa de recursos. O fluxo financeiro
+          registra valores recebidos separadamente.
+        </p>
         {plan.notes && <p className="purchase-notes">{plan.notes}</p>}
         {open && (
           <details>
@@ -146,6 +164,44 @@ export default async function AcquisitionPage({
             />
           </details>
         )}
+      </Card>
+
+      <Card
+        className="purchase-panel purchase-summary"
+        aria-labelledby="realized-title"
+      >
+        <h2 id="realized-title">Aquisição realizada</h2>
+        <dl className="purchase-budget">
+          <div>
+            <dt>Desembolso registrado</dt>
+            <dd>{money(realized.realized)}</dd>
+          </div>
+          <div>
+            <dt>Custo previsto restante (sem reservas)</dt>
+            <dd>
+              {plan.status === "cancelled"
+                ? "Plano cancelado"
+                : money(realized.remaining)}
+            </dd>
+          </div>
+        </dl>
+        {plan.status !== "cancelled" && !realized.vehiclePaid && (
+          <ButtonLink
+            className="justify-self-start"
+            href={financialHref + "&novo=vehicle_purchase"}
+          >
+            Registrar compra efetiva
+          </ButtonLink>
+        )}
+        {realizedEntries.map((entry) => (
+          <a
+            key={entry.id}
+            className="purchase-link"
+            href={"/financeiro?secao=movimentacoes&registro=" + entry.id}
+          >
+            {entry.description} · {money(entry.cents)}
+          </a>
+        ))}
       </Card>
 
       <div className="purchase-columns">
@@ -298,6 +354,28 @@ export default async function AcquisitionPage({
                             : "Equipamento fora do custo previsto."}
                       </p>
                     )}
+                    {included &&
+                      plan.status !== "cancelled" &&
+                      !["acquisition", "reserve"].includes(item.category) &&
+                      (!item.equipmentId ||
+                        !realizedEntries.some(
+                          (row) => row.equipmentId === item.equipmentId,
+                        )) && (
+                        <a
+                          className="purchase-link"
+                          href={
+                            financialHref +
+                            "&novo=" +
+                            (item.equipmentId
+                              ? "equipment_purchase"
+                              : "expense") +
+                            "&item=" +
+                            item.id
+                          }
+                        >
+                          Registrar pagamento
+                        </a>
+                      )}
                     {item.notes && (
                       <p className="purchase-notes">{item.notes}</p>
                     )}

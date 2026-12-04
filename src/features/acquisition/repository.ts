@@ -85,7 +85,11 @@ export function acquisitionRepository(db: Database, ownerId: string) {
         .where(offerScope(id))
         .orderBy(asc(acquisitionOffer.createdAt)),
       connection
-        .select({ item: acquisitionItem, equipmentStatus: equipment.status })
+        .select({
+          item: acquisitionItem,
+          equipmentStatus: equipment.status,
+          purchaseId: financeEntry.id,
+        })
         .from(acquisitionItem)
         .leftJoin(
           equipment,
@@ -94,12 +98,20 @@ export function acquisitionRepository(db: Database, ownerId: string) {
             eq(equipment.ownerId, ownerId),
           ),
         )
+        .leftJoin(
+          financeEntry,
+          and(
+            eq(financeEntry.ownerId, ownerId),
+            eq(financeEntry.planId, id),
+            eq(financeEntry.equipmentId, acquisitionItem.equipmentId),
+          ),
+        )
         .where(itemScope(id))
         .orderBy(asc(acquisitionItem.createdAt)),
     ]);
-    const items = lines.map(({ item, equipmentStatus }) => ({
+    const items = lines.map(({ item, equipmentStatus, purchaseId }) => ({
       ...item,
-      equipmentStatus,
+      equipmentStatus: purchaseId ? ("planned" as const) : equipmentStatus,
     }));
     return { offers, items, selected: offers.find((offer) => offer.reference) };
   }
@@ -189,6 +201,22 @@ export function acquisitionRepository(db: Database, ownerId: string) {
       if (id)
         return openPlan(id, async (tx, plan) => {
           await validate(tx, plan.vehicleId);
+          if (input.vehicleId !== plan.vehicleId) {
+            const [realized] = await tx
+              .select({ id: financeEntry.id })
+              .from(financeEntry)
+              .where(
+                and(
+                  eq(financeEntry.ownerId, ownerId),
+                  eq(financeEntry.planId, plan.id),
+                ),
+              )
+              .limit(1);
+            if (realized)
+              throw new InputError(
+                "O veículo já possui lançamentos vinculados a este planejamento.",
+              );
+          }
           await tx.update(acquisitionPlan).set(input).where(planMatch(id));
           return id;
         });
