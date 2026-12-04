@@ -1,1 +1,103 @@
 @import "tailwindcss";
+
+@theme static {
+  --color-canvas: #09090b;
+  --color-surface: #141416;
+  --color-border: #303036;
+  --color-primary: #ff172e;
+  --color-text: #f4f4f5;
+  --color-muted: #a1a1aa;
+  --color-success: #38d989;
+  --color-error: #ff7182;
+  --color-warning: #f5bd57;
+  --color-info: #79b8ff;
+}
+
+@theme inline {
+  --font-sans: var(--type-inter), Arial, sans-serif;
+  --font-heading: var(--type-sora), Arial, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-canvas font-sans text-text;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-info);
+  outline-offset: 4px;
+}
+
+.garage-intro::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 95% 62%, #ff172e23, transparent 52%),
+    linear-gradient(145deg, transparent 62%, var(--color-surface) 62.1%);
+  content: "";
+}
+
+.garage-intro::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    145deg,
+    transparent 76.9%,
+    #ff172e90 77%,
+    transparent 77.15%
+  );
+  content: "";
+}
+
+.brand-icon {
+  padding-right: 1rem;
+  border-right: 1px solid var(--color-border);
+}
+
+.brand-wordmark {
+  font-family: var(--font-heading);
+  font-size: clamp(2.35rem, 8.5vw, 6.25rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.07em;
+  transform: skewX(-12deg);
+}
+
+.brand-dot {
+  display: inline-block;
+  overflow: hidden;
+  width: 0.18em;
+  height: 0.18em;
+  margin-inline-start: 0.08em;
+  transform: skewX(12deg);
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: transparent;
+}
+
+.intro-slogan::before {
+  display: block;
+  width: 2.5rem;
+  height: 2px;
+  margin-bottom: 1.1rem;
+  background: var(--color-primary);
+  content: "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro-content {
+    animation: intro-enter 280ms ease-out both;
+  }
+
+  @keyframes intro-enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
