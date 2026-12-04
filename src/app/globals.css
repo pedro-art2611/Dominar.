@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+@theme static {
+  --color-canvas: #09090b;
+  --color-surface: #141416;
+  --color-surface-raised: #1c1d21;
+  --color-surface-sunken: #101014;
+  --color-border: #303036;
+  --color-primary: #ff172e;
+  --color-primary-hover: #ff5264;
+  --color-on-primary: #09090b;
+  --color-accent-text: #ff6c7c;
+  --color-text: #f4f4f5;
+  --color-muted: #a1a1aa;
+  --color-success: #38d989;
+  --color-error: #ff7182;
+  --color-warning: #f5bd57;
+  --color-info: #79b8ff;
+  --color-chart-fuel: #ff3248;
+  --color-chart-maintenance: #b84060;
+  --color-chart-equipment: #8e9fd5;
+  --radius-control: 0.625rem;
+  --radius-panel: 0.875rem;
+}
+
+@theme inline {
+  --font-sans: var(--type-inter), Arial, sans-serif;
+  --font-heading: var(--type-sora), Arial, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-canvas font-sans text-text;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-info);
+  outline-offset: 4px;
+}
+
+.garage-intro::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 95% 62%, #ff172e23, transparent 52%),
+    linear-gradient(145deg, transparent 62%, var(--color-surface) 62.1%);
+  content: "";
+}
+
+.garage-intro::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    145deg,
+    transparent 76.9%,
+    #ff172e90 77%,
+    transparent 77.15%
+  );
+  content: "";
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--brand-gap, 0.6rem);
+}
+
+.brand img {
+  width: var(--brand-symbol, 2.5rem);
+  height: auto;
+  flex: none;
+}
+
+.brand-wordmark {
+  font-family: var(--font-heading);
+  font-size: var(--brand-size, 1.55rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.07em;
+  transform: skewX(-14deg);
+  white-space: nowrap;
+}
+
+.intro-brand {
+  --brand-symbol: clamp(3.5rem, 9vw, 6.75rem);
+  --brand-size: clamp(2.35rem, 8.5vw, 6.25rem);
+  --brand-gap: clamp(0.9rem, 3vw, 2.25rem);
+}
+
+.intro-brand img {
+  box-sizing: content-box;
+  padding-right: var(--brand-gap);
+  border-right: 1px solid var(--color-border);
+}
+
+.brand-dot {
+  display: inline-block;
+  overflow: hidden;
+  width: 0.18em;
+  height: 0.18em;
+  margin-inline-start: 0.08em;
+  transform: skewX(14deg);
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: transparent;
+}
+
+.intro-slogan::before {
+  display: block;
+  width: 2.5rem;
+  height: 2px;
+  margin-bottom: 1.1rem;
+  background: var(--color-primary);
+  content: "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro-content {
+    animation: intro-enter 280ms ease-out both;
+  }
+
+  @keyframes intro-enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
+
+.button {
+  @apply rounded-control inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 border border-transparent px-3.5 text-sm font-semibold;
+}
+
+.button svg {
+  flex: none;
+}
+
+.button--primary {
+  @apply bg-primary text-on-primary;
+}
+
+.button--primary:hover,
+.button--primary:active {
+  @apply bg-primary-hover;
+}
+
+.button--secondary,
+.button--icon {
+  @apply border-border bg-surface text-text;
+}
+
+.button--secondary:hover,
+.button--secondary:active,
+.button--icon:hover,
+.button--icon:active {
+  @apply bg-surface-raised;
+}
+
+.button--icon {
+  padding-inline: 0;
+}
+
+.button:active {
+  box-shadow: inset 0 0 0 1px currentColor;
+}

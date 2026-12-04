@@ -1,0 +1,199 @@
+@reference "../../app/globals.css";
+
+.purchase-panel {
+  min-width: 0;
+  padding: clamp(0.9rem, 2.2vw, 1.35rem);
+}
+
+.purchase-panel h2,
+.purchase-entry h2,
+.purchase-entry h3 {
+  @apply font-heading text-base font-semibold;
+  overflow-wrap: anywhere;
+}
+
+.purchase-entry h3 svg {
+  display: inline;
+  color: var(--color-success);
+  vertical-align: middle;
+}
+
+.purchase-subtitle,
+.purchase-entry p,
+.purchase-offer-prices dt {
+  @apply text-sm text-muted;
+  overflow-wrap: anywhere;
+}
+
+.purchase-notes {
+  margin-top: 0.45rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--color-muted);
+}
+
+.purchase-panel summary {
+  display: list-item;
+  width: fit-content;
+  padding-block: 0.65rem;
+  font-weight: 650;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.purchase-panel summary::marker {
+  color: var(--color-accent-text);
+}
+
+.purchase-panel details > .garage-form {
+  margin-block: 0.45rem 0.7rem;
+}
+
+.purchase-panel details > .garage-form > button {
+  justify-self: start;
+}
+
+.purchase-summary {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.purchase-budget {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.55rem;
+}
+
+.purchase-budget > div {
+  @apply rounded-control border border-border bg-surface-sunken px-3 py-2.5;
+}
+
+.purchase-budget > div:nth-last-child(-n + 2) {
+  border-color: color-mix(
+    in srgb,
+    var(--color-primary) 42%,
+    var(--color-border)
+  );
+}
+
+.purchase-budget dt {
+  @apply text-xs text-muted;
+}
+
+.purchase-budget dd,
+.purchase-offer-prices dd {
+  @apply mt-1 text-sm font-semibold tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.purchase-columns {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+
+.purchase-list {
+  display: grid;
+  gap: 0.65rem;
+  margin-block: 0.75rem;
+}
+
+.purchase-list .purchase-entry {
+  @apply rounded-control border border-border bg-surface-sunken p-3;
+}
+
+.purchase-entry,
+.purchase-block {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: 0.6rem;
+}
+
+.purchase-entry > details,
+.purchase-panel > details {
+  width: 100%;
+}
+
+.purchase-offer-prices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.8rem), 1fr));
+  width: 100%;
+  gap: 0.6rem;
+}
+
+.purchase-inline-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.purchase-link {
+  @apply text-sm text-accent-text underline underline-offset-4;
+}
+
+.purchase-feedback {
+  @apply text-sm text-success;
+}
+
+.purchase-progress {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  margin-top: 0.65rem;
+  accent-color: var(--color-primary);
+}
+
+.purchase-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  align-items: end;
+  gap: 0.6rem;
+}
+
+@media (min-width: 64rem) {
+  .purchase-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.purchase-progress {
+  appearance: none;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-border);
+  color: var(--color-primary);
+}
+
+.purchase-progress::-webkit-progress-bar {
+  background: var(--color-border);
+}
+
+.purchase-progress::-webkit-progress-value {
+  background: var(--color-primary);
+}
+
+.purchase-progress::-moz-progress-bar {
+  background: var(--color-primary);
+}
+
+@media (min-width: 23rem) and (max-width: 39.99rem) {
+  .purchase-budget > div:nth-last-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 75rem) {
+  .purchase-budget {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+
+  .purchase-budget > div {
+    grid-column: span 2;
+  }
+
+  .purchase-budget > div:nth-last-child(-n + 2) {
+    grid-column: span 5;
+  }
+}

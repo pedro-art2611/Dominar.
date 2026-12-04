@@ -1,0 +1,55 @@
+name: Validação do Dominar
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: dominar_ci
+          POSTGRES_PASSWORD: somente-ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dominar_ci -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - uses: pnpm/action-setup@v6
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+      - name: Lint e tipos
+        run: |
+          pnpm lint
+          pnpm typecheck
+      - name: Formatação e catálogo de migrations
+        run: |
+          pnpm format:check
+          pnpm db:check
+      - name: Testes unitários, integrações e migrations PostgreSQL
+        run: pnpm test:postgres
+        env:
+          DOMINAR_TEST_ADMIN_URL: postgresql://dominar_ci@127.0.0.1:5432/postgres
+          PGPASSWORD: somente-ci
+      - name: Build de produção
+        run: pnpm build

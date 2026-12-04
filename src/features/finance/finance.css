@@ -1,0 +1,108 @@
+@reference "../../app/globals.css";
+
+.finance-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.finance-tabs [aria-current="page"] {
+  border-color: var(--color-primary);
+  color: var(--color-accent-text);
+}
+
+.finance-panel {
+  display: grid;
+  min-width: 0;
+  gap: 0.9rem;
+  padding: clamp(0.9rem, 2.2vw, 1.35rem);
+  overflow-wrap: anywhere;
+}
+
+.finance-panel h2,
+.finance-panel h3 {
+  @apply font-heading text-base font-semibold;
+}
+
+.finance-form-list {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.finance-form {
+  @apply rounded-control border border-border bg-surface-sunken;
+  min-width: 0;
+  padding-inline: 0.75rem;
+}
+
+.finance-form summary {
+  padding-block: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.finance-form summary::marker {
+  color: var(--color-accent-text);
+}
+
+.finance-form .garage-form {
+  margin-block: 0.45rem 0.9rem;
+}
+
+.finance-form .garage-form > button {
+  justify-self: start;
+}
+
+.finance-history,
+.finance-distribution {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.finance-entry,
+.finance-metrics > div {
+  @apply rounded-control border border-border bg-surface-sunken;
+  min-width: 0;
+  padding: 0.7rem 0.8rem;
+}
+
+.finance-entry p {
+  @apply text-sm text-muted;
+}
+
+.finance-record-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.45rem 0.9rem;
+  align-items: baseline;
+}
+
+.finance-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.55rem;
+}
+
+.finance-metrics dt {
+  @apply text-xs text-muted;
+}
+
+.finance-metrics dd {
+  @apply mt-1 text-base font-semibold tabular-nums;
+}
+
+.finance-distribution li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.3rem 0.7rem;
+}
+
+.finance-distribution progress {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.finance-notes {
+  white-space: pre-wrap;
+}

@@ -1,0 +1,408 @@
+@reference "../../app/globals.css";
+
+.dashboard {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.dashboard-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.dashboard-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dashboard-controls .button,
+.period-menu summary {
+  padding-inline: 0.65rem;
+  font-size: 0.8125rem;
+}
+
+.period-menu {
+  position: relative;
+}
+
+.period-menu summary {
+  list-style: none;
+}
+
+.period-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.period-options {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  width: 12rem;
+  padding: 0.4rem;
+  box-shadow: 0 10px 28px #0008;
+}
+
+.period-options p {
+  padding: 0.45rem 0.6rem;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.period-options li > * {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.6rem;
+  border-radius: var(--radius-control);
+  font-size: 0.8125rem;
+}
+
+.period-options a:hover,
+.period-options [aria-current] {
+  background: var(--color-surface-raised);
+}
+
+.dashboard--demo .indicator dd > span {
+  font-size: clamp(1.05rem, 1.8vw, 1.75rem);
+  overflow-wrap: anywhere;
+}
+
+.dashboard .indicator dd {
+  min-height: 2.45rem;
+  align-content: center;
+}
+
+.dashboard-bottom {
+  display: grid;
+  gap: 1rem;
+}
+
+.dashboard-vehicle {
+  display: grid;
+  align-items: center;
+  min-height: 18rem;
+  background: var(--color-surface-sunken);
+}
+
+.vehicle-details {
+  position: relative;
+  z-index: 1;
+  padding: 1.15rem;
+}
+
+.vehicle-details h2 {
+  @apply font-heading text-2xl font-bold tracking-tight sm:text-3xl;
+}
+
+.vehicle-details > p {
+  margin-block: 0.25rem 0.7rem;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.vehicle-facts {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+}
+
+.vehicle-facts dt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-muted);
+}
+
+.vehicle-facts dt svg {
+  flex: none;
+  color: var(--color-text);
+}
+
+.vehicle-facts dd {
+  margin-left: 1.55rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.vehicle-figure,
+.vehicle-art-fallback {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+  overflow: hidden;
+  background: var(--color-surface-sunken);
+}
+
+.vehicle-figure img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+}
+
+.vehicle-figure figcaption {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 0.45rem;
+  padding: 0.3rem 0.48rem;
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+  color: var(--color-muted);
+  font-size: 0.6875rem;
+}
+
+.vehicle-art-fallback {
+  display: grid;
+  min-height: 12rem;
+  align-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+  color: var(--color-muted);
+}
+
+.spending-chart {
+  display: grid;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.15rem;
+}
+
+.donut {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(7.75rem, 11vw, 10rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: 50%;
+  background: var(--color-border);
+}
+
+.donut-center {
+  display: grid;
+  place-content: center;
+  width: 76%;
+  aspect-ratio: 1;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-size: 0.72rem;
+  color: var(--color-muted);
+}
+
+.donut-center strong {
+  color: var(--color-text);
+  font-size: clamp(0.8rem, 1.2vw, 1rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.spending-legend button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding-inline: 0.4rem;
+  border-radius: var(--radius-control);
+  text-align: left;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.spending-legend button:hover,
+.spending-legend button[aria-pressed="true"] {
+  background: var(--color-surface-raised);
+}
+
+.spending-legend button:active {
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.legend-dot {
+  width: 0.55rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.legend-label {
+  min-width: 0;
+}
+
+.legend-label small {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.7rem;
+  color: var(--color-muted);
+}
+
+.legend-percent {
+  font-variant-numeric: tabular-nums;
+}
+
+.spending-chart figcaption {
+  grid-column: 1 / -1;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+
+.dashboard-actions {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.85rem 1.15rem 1.05rem;
+}
+
+.dashboard-row {
+  gap: 0.65rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-sunken);
+}
+
+.dashboard-row > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.dashboard-row p {
+  margin-top: 0.15rem;
+}
+
+.dashboard-row time,
+.goal-percent {
+  text-align: right;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.goal progress {
+  display: block;
+  width: 100%;
+  height: 0.55rem;
+  margin-top: 0.5rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--color-border);
+  color: var(--color-primary);
+}
+
+.goal progress::-webkit-progress-bar {
+  background: var(--color-border);
+}
+
+.goal progress::-webkit-progress-value {
+  border-radius: 1rem;
+  background: var(--color-primary);
+}
+
+.goal progress::-moz-progress-bar {
+  border-radius: 1rem;
+  background: var(--color-primary);
+}
+
+.app-shell:has(.dashboard--demo) .shell-header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--color-surface-sunken);
+}
+
+.demo-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.125rem;
+  padding-inline: 0.65rem;
+  border: 1px solid
+    color-mix(in srgb, var(--color-warning) 40%, var(--color-surface));
+  border-radius: var(--radius-control);
+  background: color-mix(
+    in srgb,
+    var(--color-warning) 10%,
+    var(--color-surface-sunken)
+  );
+  color: var(--color-warning);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+@media (min-width: 48rem) {
+  .dashboard-bottom {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  }
+
+  .dashboard-vehicle {
+    grid-template-columns: minmax(9.8rem, 0.38fr) minmax(0, 1fr);
+  }
+
+  .vehicle-figure,
+  .vehicle-art-fallback {
+    display: grid;
+    align-items: center;
+    border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
+  }
+
+  .vehicle-figure {
+    mask-image: linear-gradient(90deg, transparent 0%, black 8%);
+  }
+}
+
+@media (min-width: 80rem) {
+  .spending-panel {
+    container-type: inline-size;
+  }
+
+  .spending-chart .donut {
+    width: clamp(6rem, calc(100cqw - 13.25rem), 10rem);
+  }
+
+  .spending-chart {
+    grid-template-columns: auto minmax(0, 1fr);
+    min-height: 14rem;
+  }
+}
+
+@media (max-width: 35rem) {
+  .vehicle-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-row:has(time) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    row-gap: 0.25rem;
+  }
+
+  .dashboard-row time {
+    grid-column: 2;
+    text-align: left;
+  }
+}
+
+@media (max-width: 23rem) {
+  .dashboard-actions {
+    padding-inline: 0.75rem;
+  }
+
+  .period-options {
+    right: auto;
+    left: 0;
+  }
+}
+
+@media (min-width: 48rem) {
+  .dashboard-vehicle--no-image {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+  }
+}
