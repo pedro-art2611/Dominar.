@@ -15,6 +15,13 @@
       "when": 1796401425365,
       "tag": "0001_garagem",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796406708334,
+      "tag": "0002_planejamento-inventario",
+      "breakpoints": true
     }
   ]
 }
