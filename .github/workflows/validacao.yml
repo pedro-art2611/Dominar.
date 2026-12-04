@@ -38,7 +38,7 @@ jobs:
         run: |
           export POSTGRES_PASSWORD="$(openssl rand -hex 32)"
           echo "::add-mask::$POSTGRES_PASSWORD"
-          postgres="$(docker run --rm --detach --publish 127.0.0.1::5432 --env POSTGRES_USER=dominar_ci --env POSTGRES_PASSWORD postgres:17)"
+          postgres="$(docker run --rm --detach --publish 127.0.0.1::5432 --env POSTGRES_USER=dominar_ci --env POSTGRES_PASSWORD postgres:18)"
           trap 'docker stop "$postgres" >/dev/null 2>&1 || true' EXIT
           for attempt in {1..30}; do
             if docker exec "$postgres" pg_isready -h 127.0.0.1 -U dominar_ci -d postgres >/dev/null 2>&1; then break; fi
@@ -47,5 +47,20 @@ jobs:
           done
           address="$(docker port "$postgres" 5432/tcp)"
           DOMINAR_TEST_ADMIN_URL="postgresql://dominar_ci@$address/postgres" PGPASSWORD="$POSTGRES_PASSWORD" pnpm test:postgres
+          pg_in_container() {
+            PGPASSWORD="$POSTGRES_PASSWORD" docker exec --env PGPASSWORD "$postgres" "$@"
+          }
+          pg_in_container createdb -h 127.0.0.1 -U dominar_ci dominar_backup_ci
+          pg_in_container createdb -h 127.0.0.1 -U dominar_ci dominar_restore_ci
+          DATABASE_URL="postgresql://dominar_ci@$address/dominar_backup_ci" PGPASSWORD="$POSTGRES_PASSWORD" pnpm db:migrate
+          pg_in_container psql -h 127.0.0.1 -U dominar_ci -d dominar_backup_ci -v ON_ERROR_STOP=1 \
+            -c "INSERT INTO \"user\" (id, name, email) VALUES ('backup-ci', 'Conta sintética', 'backup@dominar.invalid')" \
+            -c "INSERT INTO vehicle (owner_id, model, status) VALUES ('backup-ci', 'Moto sintética', 'planned')"
+          pg_in_container pg_dump -h 127.0.0.1 -U dominar_ci -d dominar_backup_ci --format=custom --file=/tmp/dominar-ci.dump
+          pg_in_container pg_restore --list /tmp/dominar-ci.dump >/dev/null
+          pg_in_container pg_restore -h 127.0.0.1 -U dominar_ci -d dominar_restore_ci --exit-on-error --no-owner --no-acl /tmp/dominar-ci.dump
+          restored="$(pg_in_container psql -h 127.0.0.1 -U dominar_ci -d dominar_restore_ci -At -v ON_ERROR_STOP=1 -c "SELECT (SELECT count(*) FROM drizzle.__drizzle_migrations), (SELECT count(*) FROM vehicle WHERE owner_id = 'backup-ci' AND model = 'Moto sintética')")"
+          [[ "$restored" == "4|1" ]]
+          echo "Backup restaurado em PostgreSQL 18 com histórico e veículo sintético preservados."
       - name: Build de produção
         run: pnpm build
