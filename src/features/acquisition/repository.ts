@@ -5,6 +5,7 @@ import {
   acquisitionPlan,
   acquisitionStep,
   equipment,
+  financeEntry,
   vehicle,
 } from "../../lib/db/schema.ts";
 import type { connectDatabase } from "../../lib/db/connection.ts";
@@ -412,6 +413,26 @@ export function acquisitionRepository(db: Database, ownerId: string) {
           throw new InputError(
             "Mantenha a situação do equipamento no histórico.",
           );
+        }
+        if (
+          previous.quantity !== input.quantity ||
+          previous.acquiredOn !== input.acquiredOn ||
+          previous.acquiredCents !== input.acquiredCents ||
+          previous.vehicleId !== input.vehicleId
+        ) {
+          const [purchase] = await tx
+            .select({ id: financeEntry.id })
+            .from(financeEntry)
+            .where(
+              and(
+                eq(financeEntry.ownerId, ownerId),
+                eq(financeEntry.equipmentId, id),
+              ),
+            );
+          if (purchase)
+            throw new InputError(
+              "A compra está no financeiro. Corrija valor e data pelo lançamento vinculado.",
+            );
         }
         await tx.update(equipment).set(input).where(equipmentMatch(id));
       });

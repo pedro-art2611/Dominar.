@@ -14,7 +14,7 @@ import {
 
 export class InputError extends Error {}
 
-function reader(form: FormData) {
+export function reader(form: FormData) {
   function text(key: string, max: number, required = false) {
     const raw = form.get(key);
     const value = typeof raw === "string" ? raw.trim() : "";

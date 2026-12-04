@@ -14,6 +14,10 @@ import {
 } from "../../features/acquisition/model.ts";
 import { sql } from "drizzle-orm";
 import {
+  financeCategories,
+  financeKinds,
+} from "../../features/finance/model.ts";
+import {
   ownershipStatuses,
   powertrains,
   vehicleTypes,
@@ -349,6 +353,7 @@ export const acquisitionItem = pgTable(
   },
   (t) => [
     index("acquisition_item_plan_idx").on(t.ownerId, t.planId),
+    unique("acquisition_item_plan_id_uq").on(t.planId, t.id),
     unique("acquisition_item_plan_equipment_uq").on(t.planId, t.equipmentId),
     foreignKey({
       name: "acquisition_item_plan_fk",
@@ -388,5 +393,187 @@ export const acquisitionStep = pgTable(
       columns: [t.ownerId, t.planId],
       foreignColumns: [acquisitionPlan.ownerId, acquisitionPlan.id],
     }).onDelete("cascade"),
+  ],
+);
+
+export const financeNature = pgEnum("finance_nature", financeKinds);
+export const financeCategory = pgEnum("finance_category", financeCategories);
+const financeLimit = sql.raw(String(MAX_CENTS));
+
+export const financeLoan = pgTable(
+  "finance_loan",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    vehicleId: uuid("vehicle_id"),
+    title: varchar("title", { length: 120 }).notNull(),
+    creditor: varchar("creditor", { length: 120 }),
+    contractedCents: integer("contracted_cents").notNull(),
+    contractedOn: date("contracted_on").notNull(),
+    monthlyCents: integer("monthly_cents"),
+    notes: varchar("notes", { length: 1000 }),
+  },
+  (t) => [
+    unique("finance_loan_owner_unique").on(t.ownerId, t.id),
+    foreignKey({
+      name: "finance_loan_vehicle_fk",
+      columns: [t.ownerId, t.vehicleId],
+      foreignColumns: [vehicle.ownerId, vehicle.id],
+    }),
+    check(
+      "finance_loan_amount_ck",
+      sql`${t.contractedCents} between 1 and ${financeLimit} and ${t.monthlyCents} between 0 and ${financeLimit}`,
+    ),
+  ],
+);
+
+export const financeReserve = pgTable(
+  "finance_reserve",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    vehicleId: uuid("vehicle_id"),
+    title: varchar("title", { length: 120 }).notNull(),
+    goalCents: integer("goal_cents"),
+    monthlyCents: integer("monthly_cents"),
+    notes: varchar("notes", { length: 1000 }),
+  },
+  (t) => [
+    unique("finance_reserve_owner_unique").on(t.ownerId, t.id),
+    foreignKey({
+      name: "finance_reserve_vehicle_fk",
+      columns: [t.ownerId, t.vehicleId],
+      foreignColumns: [vehicle.ownerId, vehicle.id],
+    }),
+    check(
+      "finance_reserve_amount_ck",
+      sql`${t.goalCents} between 1 and ${financeLimit}`,
+    ),
+    check(
+      "finance_reserve_monthly_ck",
+      sql`${t.monthlyCents} between 0 and ${financeLimit}`,
+    ),
+  ],
+);
+
+export const financeOperation = pgTable(
+  "finance_operation",
+  {
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    id: uuid("id").notNull(),
+    fingerprint: varchar("fingerprint", { length: 64 }).notNull(),
+    previous: jsonb("previous"),
+    createdAt: dateTime("created_at").notNull().defaultNow(),
+  },
+  (t) => [unique("finance_operation_owner_unique").on(t.ownerId, t.id)],
+);
+
+export const financeEntry = pgTable(
+  "finance_entry",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    operationId: uuid("operation_id").notNull(),
+    vehicleId: uuid("vehicle_id"),
+    planId: uuid("plan_id"),
+    itemId: uuid("item_id"),
+    equipmentId: uuid("equipment_id"),
+    loanId: uuid("loan_id"),
+    reserveId: uuid("reserve_id"),
+    kind: financeNature("kind").notNull(),
+    category: financeCategory("category"),
+    description: varchar("description", { length: 120 }).notNull(),
+    cents: integer("cents").notNull(),
+    occurredOn: date("occurred_on").notNull(),
+    notes: varchar("notes", { length: 1000 }),
+    revision: integer("revision").notNull().default(0),
+    createdAt: dateTime("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      name: "finance_entry_operation_fk",
+      columns: [t.ownerId, t.operationId],
+      foreignColumns: [financeOperation.ownerId, financeOperation.id],
+    }),
+    foreignKey({
+      name: "finance_entry_vehicle_fk",
+      columns: [t.ownerId, t.vehicleId],
+      foreignColumns: [vehicle.ownerId, vehicle.id],
+    }),
+    foreignKey({
+      name: "finance_entry_plan_fk",
+      columns: [t.ownerId, t.planId],
+      foreignColumns: [acquisitionPlan.ownerId, acquisitionPlan.id],
+    }),
+    foreignKey({
+      name: "finance_entry_item_fk",
+      columns: [t.planId, t.itemId],
+      foreignColumns: [acquisitionItem.planId, acquisitionItem.id],
+    }),
+    foreignKey({
+      name: "finance_entry_equipment_fk",
+      columns: [t.ownerId, t.equipmentId],
+      foreignColumns: [equipment.ownerId, equipment.id],
+    }),
+    foreignKey({
+      name: "finance_entry_loan_fk",
+      columns: [t.ownerId, t.loanId],
+      foreignColumns: [financeLoan.ownerId, financeLoan.id],
+    }),
+    foreignKey({
+      name: "finance_entry_reserve_fk",
+      columns: [t.ownerId, t.reserveId],
+      foreignColumns: [financeReserve.ownerId, financeReserve.id],
+    }),
+    uniqueIndex("finance_vehicle_event_uq")
+      .on(t.ownerId, t.vehicleId, t.kind)
+      .where(sql`${t.kind} in ('vehicle_purchase', 'vehicle_sale')`),
+    unique("finance_equipment_acquisition_uq").on(t.ownerId, t.equipmentId),
+    unique("finance_operation_nature_uq").on(t.ownerId, t.operationId, t.kind),
+    index("finance_entry_date_idx").on(t.ownerId, t.occurredOn),
+    index("finance_entry_vehicle_idx").on(t.ownerId, t.vehicleId, t.occurredOn),
+    index("finance_entry_plan_idx").on(t.ownerId, t.planId),
+    index("finance_entry_loan_idx").on(t.ownerId, t.loanId),
+    index("finance_entry_reserve_idx").on(t.ownerId, t.reserveId),
+    check(
+      "finance_entry_amount_ck",
+      sql`${t.cents} between 1 and ${financeLimit}`,
+    ),
+    check(
+      "finance_entry_loan_ck",
+      sql`(${t.loanId} is not null) = (${t.kind} in ('loan_receipt', 'loan_principal', 'loan_interest'))`,
+    ),
+    check(
+      "finance_entry_reserve_ck",
+      sql`(${t.reserveId} is not null) = (${t.kind} in ('reserve_deposit', 'reserve_withdrawal'))`,
+    ),
+    check(
+      "finance_entry_equipment_ck",
+      sql`(${t.equipmentId} is not null) = (${t.kind} = 'equipment_purchase')`,
+    ),
+    check(
+      "finance_entry_category_ck",
+      sql`(${t.category} is not null) = (${t.kind} in ('expense', 'equipment_purchase'))`,
+    ),
+    check(
+      "finance_entry_vehicle_ck",
+      sql`${t.kind} not in ('vehicle_purchase', 'vehicle_sale') or ${t.vehicleId} is not null`,
+    ),
+    check(
+      "finance_entry_plan_ck",
+      sql`${t.planId} is null or ${t.kind} in ('vehicle_purchase', 'equipment_purchase', 'expense')`,
+    ),
+    check(
+      "finance_entry_item_ck",
+      sql`${t.itemId} is null or (${t.planId} is not null and ${t.kind} in ('expense', 'equipment_purchase'))`,
+    ),
   ],
 );

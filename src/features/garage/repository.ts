@@ -1,5 +1,5 @@
 import { and, asc, eq } from "drizzle-orm";
-import { garageSelection, vehicle } from "../../lib/db/schema.ts";
+import { financeEntry, garageSelection, vehicle } from "../../lib/db/schema.ts";
 import type { connectDatabase } from "../../lib/db/connection.ts";
 import {
   isVehicleDate,
@@ -58,12 +58,42 @@ export function garageRepository(db: Database, ownerId: string) {
 
     async update(id: string, status: OwnershipStatus, fields: VehicleFields) {
       if (!isVehicleId(id)) return false;
-      const rows = await db
-        .update(vehicle)
-        .set({ ...fields, updatedAt: new Date() })
-        .where(and(byId(id), eq(vehicle.status, status)))
-        .returning({ id: vehicle.id });
-      return rows.length > 0;
+      return db.transaction(async (tx) => {
+        const [current] = await tx
+          .select()
+          .from(vehicle)
+          .where(and(byId(id), eq(vehicle.status, status)))
+          .for("update");
+        if (!current) return false;
+        if (
+          current.acquiredOn !== fields.acquiredOn ||
+          current.soldOn !== fields.soldOn
+        ) {
+          const realized = await tx
+            .select({ kind: financeEntry.kind })
+            .from(financeEntry)
+            .where(
+              and(
+                eq(financeEntry.ownerId, ownerId),
+                eq(financeEntry.vehicleId, id),
+              ),
+            );
+          if (
+            realized.some(
+              ({ kind }) =>
+                (kind === "vehicle_purchase" &&
+                  current.acquiredOn !== fields.acquiredOn) ||
+                (kind === "vehicle_sale" && current.soldOn !== fields.soldOn),
+            )
+          )
+            return false;
+        }
+        await tx
+          .update(vehicle)
+          .set({ ...fields, updatedAt: new Date() })
+          .where(byId(id));
+        return true;
+      });
     },
 
     async select(id: string) {

@@ -120,8 +120,9 @@ const currencyWhole = new Intl.NumberFormat("pt-BR", {
 
 export function money(cents: number | null | undefined) {
   if (cents == null) return "Não informado";
-  const exact = BigInt(cents);
+  const exact = BigInt(Math.abs(cents));
   return (
+    (cents < 0 ? "-" : "") +
     currencyWhole.format(exact / BigInt(100)) +
     "," +
     String(exact % BigInt(100)).padStart(2, "0")
