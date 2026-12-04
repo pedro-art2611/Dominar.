@@ -3,6 +3,7 @@ import { GarageShell } from "../../../components/shell/garage-shell";
 import { vehicleTitle } from "../../../features/garage/model";
 import { readGarageSelection } from "../../../features/garage/server";
 import "../../../features/garage/garage.css";
+import "../../../features/acquisition/acquisition.css";
 
 export default async function PrivateGarageLayout({
   children,
