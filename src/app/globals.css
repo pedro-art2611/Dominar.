@@ -16,6 +16,9 @@
   --color-error: #ff7182;
   --color-warning: #f5bd57;
   --color-info: #79b8ff;
+  --color-chart-fuel: #ff3248;
+  --color-chart-maintenance: #b84060;
+  --color-chart-equipment: #8e9fd5;
   --radius-control: 0.625rem;
   --radius-panel: 0.875rem;
 }

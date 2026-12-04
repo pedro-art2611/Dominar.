@@ -19,7 +19,10 @@ export default function GarageLayout({ children }: { children: ReactNode }) {
         </Link>
         <div className="sidebar-content">
           <div className="sidebar-garage">
-            <p className="section-label">Garagem ativa</p>
+            <p className="section-label">
+              <span className="context-real">Garagem ativa</span>
+              <span className="context-demo">Garagem real</span>
+            </p>
             <Link href="/garagem" className="vehicle-link">
               <span className="vehicle-icon">
                 <Warehouse size={20} aria-hidden="true" />
@@ -41,7 +44,10 @@ export default function GarageLayout({ children }: { children: ReactNode }) {
             <Link href="/" className="mobile-brand">
               <Brand variant="compact" />
             </Link>
-            <span className="header-context">Minha garagem</span>
+            <span className="header-context">
+              <span className="context-real">Minha garagem</span>
+              <span className="context-demo">Painel demonstrativo</span>
+            </span>
           </div>
           <VehicleMenu />
         </header>

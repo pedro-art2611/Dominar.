@@ -1,11 +1,21 @@
 "use client";
 
-import { ArrowRight, ChevronDown, Warehouse } from "lucide-react";
+import { ArrowRight, ChevronDown, FlaskConical, Warehouse } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { ButtonLink } from "../ui";
 
 export function VehicleMenu() {
   const popover = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+
+  if (pathname === "/demonstracao") {
+    return (
+      <span className="demo-status">
+        <FlaskConical size={16} aria-hidden="true" /> Modo demonstração
+      </span>
+    );
+  }
 
   return (
     <>

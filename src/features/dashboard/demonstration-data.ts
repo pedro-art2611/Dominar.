@@ -27,6 +27,7 @@ export function getDemoDashboard(period: DemoPeriod): DashboardData {
       odometerKm: 4260,
       averageKmPerLiter: 26.8,
       since: "2026-07-18",
+      image: "/demonstracao/ns400z-pewter-grey.webp",
     },
     upcoming: [
       {

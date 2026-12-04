@@ -1,12 +1,18 @@
 "use client";
 
-import { ArrowUpRight, LayoutDashboard, Warehouse } from "lucide-react";
+import {
+  ArrowUpRight,
+  FlaskConical,
+  LayoutDashboard,
+  Warehouse,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const destinations = [
   { href: "/visao-geral", label: "Visão geral", icon: LayoutDashboard },
   { href: "/garagem", label: "Garagem", icon: Warehouse },
+  { href: "/demonstracao", label: "Demonstração", icon: FlaskConical },
 ];
 
 export function AppNavigation({ onNavigate }: { onNavigate?: () => void }) {
