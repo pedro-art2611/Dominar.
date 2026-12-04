@@ -3,14 +3,21 @@
 @theme static {
   --color-canvas: #09090b;
   --color-surface: #141416;
+  --color-surface-raised: #1c1d21;
+  --color-surface-sunken: #101014;
   --color-border: #303036;
   --color-primary: #ff172e;
+  --color-primary-hover: #ff5264;
+  --color-on-primary: #09090b;
+  --color-accent-text: #ff6c7c;
   --color-text: #f4f4f5;
   --color-muted: #a1a1aa;
   --color-success: #38d989;
   --color-error: #ff7182;
   --color-warning: #f5bd57;
   --color-info: #79b8ff;
+  --radius-control: 0.625rem;
+  --radius-panel: 0.875rem;
 }
 
 @theme inline {
@@ -54,18 +61,38 @@ body {
   content: "";
 }
 
-.brand-icon {
-  padding-right: 1rem;
-  border-right: 1px solid var(--color-border);
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--brand-gap, 0.6rem);
+}
+
+.brand img {
+  width: var(--brand-symbol, 2.5rem);
+  height: auto;
+  flex: none;
 }
 
 .brand-wordmark {
   font-family: var(--font-heading);
-  font-size: clamp(2.35rem, 8.5vw, 6.25rem);
+  font-size: var(--brand-size, 1.55rem);
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.07em;
-  transform: skewX(-12deg);
+  transform: skewX(-14deg);
+  white-space: nowrap;
+}
+
+.intro-brand {
+  --brand-symbol: clamp(3.5rem, 9vw, 6.75rem);
+  --brand-size: clamp(2.35rem, 8.5vw, 6.25rem);
+  --brand-gap: clamp(0.9rem, 3vw, 2.25rem);
+}
+
+.intro-brand img {
+  box-sizing: content-box;
+  padding-right: var(--brand-gap);
+  border-right: 1px solid var(--color-border);
 }
 
 .brand-dot {
@@ -74,7 +101,7 @@ body {
   width: 0.18em;
   height: 0.18em;
   margin-inline-start: 0.08em;
-  transform: skewX(12deg);
+  transform: skewX(14deg);
   border-radius: 50%;
   background: var(--color-primary);
   color: transparent;
