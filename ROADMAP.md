@@ -1,0 +1,18 @@
+# Roadmap
+
+| Etapa | Entrega                                | Situação                                               |
+| ----- | -------------------------------------- | ------------------------------------------------------ |
+| 1     | Fundação técnica                       | Implementada na Sprint 01                              |
+| 2     | Identidade visual e design system      | Tokens e tipografia na Sprint 01. Componentes a seguir |
+| 3     | Application shell e dashboard          | Planejada                                              |
+| 4     | Neon e autenticação                    | Planejada                                              |
+| 5     | Garagem multiveículos                  | Planejada                                              |
+| 6     | Inventário e planejamento de aquisição | Planejada                                              |
+| 7     | Financeiro, reservas e empréstimos     | Planejada                                              |
+| 8     | Abastecimentos e odômetro              | Planejada                                              |
+| 9     | Manutenções, revisões e componentes    | Planejada                                              |
+| 10    | Garagem interativa em 3D               | Planejada                                              |
+| 11    | Seguro e documentação                  | Planejada                                              |
+| 12    | PWA, relatórios, backup e consolidação | Planejada                                              |
+
+A garagem interativa em 3D é parte da identidade do produto. Ela evolui sobre os cadastros e registros dos veículos, em paralelo à evolução dos módulos fundamentais quando houver base para isso.
