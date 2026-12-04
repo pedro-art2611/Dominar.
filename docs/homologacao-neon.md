@@ -28,4 +28,26 @@ Em Windows, `pg_service.conf` pode ser apontado por `PGSERVICEFILE`. Com TLS `ve
 3. Rode `pnpm build` e `pnpm start`. Use as URLs conforme a origem configurada. Verifique acesso anônimo, login e logout, seleção de veículos, planejamento, inventário, financeiro e painel. Faça as primeiras mutações somente com registros sintéticos numa base de homologação.
 4. Registre SHA, data, destino sem credenciais, migrations, resultado do teste de restauração e resultados do smoke test. Em falha após uma migration, preserve as evidências e restaure em uma database separada antes de decidir a troca de destino.
 
-A homologação remota continua pendente até a autorização e a validação do ambiente pessoal.
+## Resultado de development
+
+A Sprint 07.2 confirmou PostgreSQL 18.7, TLS 1.3 com verificação de identidade, quatro migrations aplicadas e reaplicação idempotente. Os fluxos privados passaram com conta e registros sintéticos. A persistência foi confirmada após reiniciar a aplicação. O teste concorrente respeitou o limite de cinco conexões do pool.
+
+## Ambiente de uso pessoal
+
+Em cada máquina, mantenha `.env.local` para development e `.env.dominar-uso.local` para uso pessoal. Ambos são ignorados pelo Git. O arquivo de uso pessoal deve conter a URL direta da branch production, a origem `http://127.0.0.1:3260` para uso no navegador da própria máquina e um segredo Better Auth exclusivo desse ambiente. Use um canal privado para configurar a outra máquina e mantenha o mesmo segredo de production entre as duas instalações. Os bancos e segredos de development e production são distintos. Os testes automatizados continuam em PostgreSQL descartável.
+
+Abra um terminal sem `DATABASE_URL`, `BETTER_AUTH_URL` ou `BETTER_AUTH_SECRET` exportados. Use o arquivo de uso pessoal explicitamente. Para iniciar um build já produzido com `pnpm build`, execute:
+
+```powershell
+node --env-file=.env.dominar-uso.local ./node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3260
+```
+
+Antes de alterar production, confira projeto, branch, endpoint, database, role, TLS, versão, catálogo e ledger em uma conexão somente leitura. Se houver tabelas ou registros inesperados, identifique a origem antes de escrever. Em uma base com dados, teste a restauração de um dump em outra base e confirme o conteúdo esperado. O ensaio de CI usa a versão principal 18, inclui um registro sintético e verifica o ledger e o veículo após restaurar. Guarde o dump real criptografado e fora do Git, com acesso restrito. Registre a data e o resultado do teste de recuperação.
+
+Com destino confirmado e autorização explícita, use o arquivo de production em vez do comando padrão que carrega development:
+
+```powershell
+node --env-file=.env.dominar-uso.local ./node_modules/drizzle-kit/bin.cjs migrate
+```
+
+Para a primeira conta pessoal, use o procedimento de entrada segura do README e substitua `pnpm auth:create-owner` no pipeline por `node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.dominar-uso.local scripts/create-owner.ts`. Depois confira login e leitura de rotas privadas. Use dados sintéticos exclusivamente em development. A configuração e a validação de production são etapas próprias, sem cópia de dados da homologação.
