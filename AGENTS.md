@@ -15,10 +15,12 @@ Dominar. é um projeto pessoal de gestão de veículos, com foco inicial em moto
 ## Validação e Git
 
 - Confirme o checkout, a conta pessoal, o `origin` e a base remota antes de publicar. Preserve o histórico da branch quando ela já existir.
-- Trabalhe na branch da entrega. Na Sprint 02, use `feature/design-system`. Faça commits semânticos em português com escopo coerente.
+- Trabalhe na branch da entrega. Na Sprint 03, use `feature/dashboard`. Faça commits semânticos em português com escopo coerente.
 - Execute lint, typecheck, formatação e build antes de versionar. Valide o comportamento afetado, inspecione o diff, a lista de arquivos e o status.
 - Revise os arquivos versionados antes de cada push. Publique cada commit relevante e validado, configure o upstream no primeiro push e confirme a branch remota. Informe se faltar um `origin` pessoal verificável.
 - Preserve a `main`. Merge e deploy exigem autorização. Use pushes normais e preserve o histórico remoto.
+
+- Em entregas visuais, capture a interface real renderizada em desktop e mobile. Inclua os estados relevantes e disponibilize as imagens em arquivos acessíveis ao proprietário. Para avaliação local, abra a rota principal em um navegador visível e mantenha a aplicação em execução quando solicitado. Informe as URLs usadas na validação.
 
 ## Privacidade
 

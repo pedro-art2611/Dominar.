@@ -1,6 +1,6 @@
 # Identidade visual
 
-A [referência oficial](references/dominar-v1.png) orienta a marca e a composição dos módulos futuros. A tela interna adota a sidebar escura e a seleção vermelha da referência, além da hierarquia de indicadores, veículo ativo, distribuição de gastos e próximas ações. A imagem permanece na documentação. A visão geral mostra o estado vazio da garagem sem gráficos, valores ou controles sem dados.
+A [referência oficial](references/dominar-v1.png) orienta a marca e a composição dos módulos futuros. A tela interna adota a sidebar escura e a seleção vermelha da referência, além da hierarquia de indicadores, veículo ativo, distribuição de gastos e próximas ações. A imagem permanece na documentação. A visão geral apresenta o estado vazio da garagem. A rota de demonstração preenche a mesma composição com dados sintéticos identificados por um selo persistente.
 
 - **Nome** — Dominar. O ponto faz parte da marca em referência à motocicleta DOT.
 - **Slogan** — Sua moto. Seus custos. Seu controle.
@@ -37,3 +37,15 @@ A implementação dos tokens está em [globals.css](../../src/app/globals.css). 
 O vermelho de ação usa `#09090B` como cor de texto, com contraste medido de 5,13:1. A variação de hover usa `#FF5264`. O texto vermelho sobre superfícies escuras usa o token `#FF6C7C`. O foco visível usa o token de informação, e a animação do drawer respeita `prefers-reduced-motion`.
 
 Inputs, selects, checkboxes e tooltips entram quando houver fluxos que precisem desses componentes. Menu e drawer usam os controles do navegador. As transições desta etapa usam CSS.
+
+## Dashboard da Sprint 03
+
+O veículo tem o maior painel da visão geral. Ao lado fica o anel de gastos com valores e percentuais por categoria. Próximas ações e metas ficam abaixo. No mobile, os painéis são empilhados, e o selo de demonstração permanece no cabeçalho.
+
+A imagem [ns400z-pewter-grey.webp](../../public/demonstracao/ns400z-pewter-grey.webp) foi criada com a ferramenta integrada ImageGen para este projeto e convertida para WebP. É uma representação ilustrativa inspirada na NS400Z Pewter Grey, sem uso de fotografia de catálogo. O painel reserva a área da imagem para a futura representação 3D. A demonstração usa a ilustração estática e oferece interação somente no filtro de período, na legenda e na navegação. A ausência de imagem tem um estado visual previsto.
+
+A composição interna preserva o cabeçalho compacto da Sprint 02. O protótipo exibe um banner de marca, controles de rotação, variações dos indicadores e outros módulos. O dashboard desta sprint se concentra no veículo, no período, nos gastos por categoria e nas ações de planejamento.
+
+### Prompt da ilustração
+
+> Create one original photorealistic automotive product illustration to be used as a static image inside a private dashboard preview. A charcoal Pewter Grey Bajaj Pulsar NS400Z–inspired 400cc naked street motorcycle, whole motorcycle visible in three-quarter right-facing side view, compact muscular angular dark graphite tank with a discreet red accent and dark bronze inverted fork, distinctive front LED headlight switched on softly, exposed engine, realistic wheels with restrained red rim pinlines. Standing stationary on a black low oval exhibition platform, a thin muted red accent on the platform edge. Premium virtually black automotive photography studio, near-black corners #0e0e11, soft cool rim lighting revealing silhouette and underbody, no intense bloom. Large motorcycle filling 86% image width, centered horizontally and vertically, full clear wheels and mirrors with a few percent margin. A horizontal 3:2 standalone image. Original illustrative render, not a manufacturer press or catalog photo. No typography, no visible text, no plate, no rider, no watermark, no UI elements, no borders.
