@@ -30,3 +30,10 @@ Dominar. é um projeto pessoal de gestão de veículos, com foco inicial em moto
 - Mantenha o escopo por proprietário nas leituras e mutações da garagem. Separe o status de propriedade da seleção atual e preserve os registros vendidos. Teste isolamento com contas sintéticas em uma database descartável antes de publicar mudanças no domínio.
 - Preserve o cadastro público desativado. A primeira conta usa a ferramenta local `pnpm auth:create-owner` após a migration. Mantenha senhas e segredos fora do Git, dos argumentos de linha de comando e dos logs.
 - Revise o SQL e o histórico das migrations. Use somente banco e credenciais dedicados ao Dominar. A aplicação de migrations remotas e o provisionamento de recursos pagos exigem autorização explícita.
+
+## Planejamento e inventário
+
+- Obtenha o proprietário na sessão server-side e preserve as chaves compostas ao vincular veículo, plano, oferta ou equipamento.
+- Use centavos inteiros. O orçamento usa só a oferta de referência e separa reservas de despesas. Preserve a distinção entre zero e valor desconhecido.
+- Preserve o histórico de planos encerrados e equipamentos que saíram de uso. Equipamentos vinculados preservam o identificador do inventário. A integração financeira futura deve evitar lançar o mesmo custo duas vezes.
+- Para validar o domínio, use contas sintéticas e PostgreSQL local descartável. Registre evidências renderizadas do planejamento e inventário em desktop e mobile.

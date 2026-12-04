@@ -14,3 +14,11 @@ A garagem acompanha veículos planejados, ativos e vendidos, preservando o regis
 - Indique indisponibilidade quando faltarem registros para inferir consumo, quilometragem ou despesas. Mostre zero quando os registros sustentarem esse valor.
 
 A garagem registra a propriedade e a leitura inicial do odômetro. O modelo financeiro e as métricas de uso serão detalhados junto dos domínios que produzirem esses registros.
+
+## Planejamento e inventário
+
+Um veículo desejado da garagem pode ter um plano aberto com várias ofertas. O proprietário escolhe a oferta de referência, registra o orçamento disponível e detalha despesas, reservas e o valor estimado da venda de outro veículo. O checklist indica quantas etapas foram concluídas e pode ser editado enquanto o plano está aberto.
+
+O inventário reúne equipamentos pessoais e itens associados a veículos. As situações são Planejado, Possuído, Vendido e Descartado. Vincular um item existente preserva o seu identificador. Enquanto o plano estiver aberto, apenas o equipamento ainda planejado entra no custo futuro. Ao atualizar um equipamento para Possuído, o valor estimado e o valor de aquisição podem ser mantidos lado a lado.
+
+A conclusão ativa o veículo e preserva o orçamento previsto no histórico. Cancelar preserva o plano e o orçamento associado. Os valores de venda e compra desta etapa são referências de planejamento. A futura escrituração financeira deverá decidir se e quando criar um lançamento associado ao identificador do item original.

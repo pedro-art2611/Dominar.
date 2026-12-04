@@ -7,7 +7,7 @@
 | 3     | Application shell e dashboard          | Shell na Sprint 02. Dashboard real vazio e preenchido demonstrativo na Sprint 03             |
 | 4     | Neon e autenticação                    | Persistência e autenticação implementadas na Sprint 04. Homologação no Neon pessoal pendente |
 | 5     | Garagem multiveículos                  | Cadastro, detalhes, edição, propriedade e seleção persistidos na Sprint 05                   |
-| 6     | Inventário e planejamento de aquisição | Planejada                                                                                    |
+| 6     | Inventário e planejamento de aquisição | Implementados na Sprint 06 com ofertas, orçamento e checklist persistidos                    |
 | 7     | Financeiro, reservas e empréstimos     | Planejada                                                                                    |
 | 8     | Abastecimentos e odômetro              | Planejada                                                                                    |
 | 9     | Manutenções, revisões e componentes    | Planejada                                                                                    |

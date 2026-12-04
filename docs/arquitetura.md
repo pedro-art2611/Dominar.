@@ -52,3 +52,15 @@ A branch `feature/garage` partiu de `origin/feature/persistence-auth` no commit 
 - Derive os indicadores dos registros persistidos e das [regras de produto](produto.md).
 
 A fundação de PostgreSQL, Drizzle e Better Auth cobre persistência de identidade e sessão. Lucide React é usado nos ícones do shell. As demais opções previstas são shadcn/ui, Motion, Recharts, Zod, Vitest, Playwright, Three.js, React Three Fiber e Drei. Recursos de infraestrutura e dependências entram conforme necessidades comprovadas.
+
+## Sprint 06 · Planejamento e inventário
+
+A branch feature/acquisition-inventory partiu de origin/feature/garage no commit 58a65d1.
+
+`src/features/acquisition` reúne o cálculo, validação de entrada, repositório Drizzle e ações de servidor. As rotas privadas usam a sessão nas leituras e mutações. A migration `0002_planejamento-inventario` adiciona tabelas de planos, ofertas, itens, checklist e equipamentos. Chaves estrangeiras compostas vinculam cada registro ao mesmo proprietário. Índices parciais garantem um plano aberto por veículo e uma oferta de referência por plano.
+
+A troca de oferta, os vínculos e o fechamento do plano ocorrem em transações com bloqueio da linha do plano. O fechamento grava um resumo dos valores calculados e a lista de itens incluídos. Isso permite ler o orçamento histórico mesmo que um equipamento vinculado mude de situação mais tarde. Na conclusão, o veículo planejado passa a ativo na mesma transação. O cancelamento preserva o estado de propriedade do veículo.
+
+Os valores unitários vão de zero a 100 milhões de centavos e as quantidades vão de 1 a 1.000. O cálculo usa centavos inteiros e mantém estimativa ausente separada de zero. Se houver uma oferta de referência, seu preço negociado prevalece, caso informado, seus custos adicionais entram uma única vez e os itens classificados como aquisição do veículo ficam fora da soma. Reservas aparecem separadas das despesas. O capital e o montante faltante dependem das estimativas disponíveis. A venda prevista é uma fonte estimada. As operações desta sprint preservam apenas dados de planejamento.
+
+O item de orçamento referencia o identificador do equipamento original. A associação registra quantidade e estimativa como dados do plano, enquanto estimativa e preço pago permanecem no inventário. O módulo financeiro poderá registrar uma despesa ligada ao equipamento e reconciliar o previsto e o realizado pelo identificador, evitando duplicidade.

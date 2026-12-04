@@ -2,7 +2,7 @@
 
 **Sua moto. Seus custos. Seu controle.**
 
-Aplicação pessoal para acompanhar o ciclo de vida de veículos, com foco inicial em motocicletas. O projeto inclui a página inicial, o shell responsivo, a visão geral, a garagem multiveículos e um dashboard demonstrativo isolado. A evolução dos módulos está no [roadmap](ROADMAP.md).
+Aplicação pessoal para acompanhar o ciclo de vida de veículos, com foco inicial em motocicletas. O projeto inclui a página inicial, o shell responsivo, a visão geral, a garagem multiveículos, planejamento de aquisição, inventário e um dashboard demonstrativo isolado. A evolução dos módulos está no [roadmap](ROADMAP.md).
 
 ## Execução local
 
@@ -37,7 +37,7 @@ Para validar o build, confira ambas as rotas em desktop, tablet e mobile. Verifi
    node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('base64url'))"
    ```
 
-3. Use `pnpm db:generate --name <nome>` após editar o schema, revise o SQL e execute `pnpm db:check`. As migrations `0000_auth-inicial` e `0001_garagem` já estão versionadas. Com o banco de destino confirmado, rode `pnpm db:migrate`. Aplique migrations no Neon somente após autorização explícita do proprietário. A aplicação não executa migrations na inicialização.
+3. Use `pnpm db:generate --name <nome>` após editar o schema, revise o SQL e execute `pnpm db:check`. As migrations `0000_auth-inicial`, `0001_garagem` e `0002_planejamento-inventario` já estão versionadas. Com o banco de destino confirmado, rode `pnpm db:migrate`. Aplique migrations no Neon somente após autorização explícita do proprietário. A aplicação não executa migrations na inicialização.
 4. Crie a primeira conta em um terminal local com acesso ao banco, usando o script abaixo. O cadastro pelo navegador e pela API está fechado. Se uma conta já existir, o comando termina sem cadastrar outra.
 
    ```powershell
@@ -69,6 +69,14 @@ HTTPS é obrigatório fora do loopback. Se a aplicação usa `http://localhost:3
 Após entrar, abra `/garagem` para cadastrar, filtrar e editar veículos. Em cada detalhe, a aquisição pode ativar um planejado, e a venda encerra o ciclo de um ativo. O seletor do cabeçalho usa os ativos da sua conta. A escolha aparece em `/visao-geral` e é preservada por proprietário.
 
 Para repetir os testes de integração, aplique as duas migrations em um PostgreSQL descartável em `127.0.0.1`, com database de nome iniciado por `dominar_garage_test_`. Defina `DOMINAR_GARAGE_TEST_DATABASE_URL` apenas no ambiente do processo e execute `pnpm test`. O teste usa identificadores sintéticos e remove somente as contas que ele próprio criou. Sem essa variável, a suíte executa os testes unitários e pula a integração. Para reproduzir a atualização, prepare primeiro a migration inicial e confirme que uma conta sintética já existente continua disponível após aplicar `0001_garagem`.
+
+## Planejamento e inventário
+
+Cadastre o veículo desejado na garagem com status Planejado. Em `/planejamento`, abra um plano, cadastre as ofertas e selecione uma referência para calcular o orçamento. Inclua custos adicionais e reservas, organize o checklist e vincule equipamentos planejados já cadastrados em `/inventario`. Você pode registrar o valor estimado de venda de outro veículo como recurso previsto. Ao concluir a aquisição, a garagem passa o veículo para Ativo. Ao concluir ou cancelar, o plano e seu orçamento permanecem consultáveis.
+
+Em `/inventario`, cadastre equipamentos pessoais ou vinculados a veículos e use busca, categoria e situação para encontrá-los. Preencha estimativas e valores de aquisição por unidade quando conhecidos.
+
+Para repetir a integração da Sprint 06, aplique as migrations em PostgreSQL descartável em `127.0.0.1`, com database de nome iniciado por `dominar_acquisition_test_`. Informe `DOMINAR_ACQUISITION_TEST_DATABASE_URL` apenas no ambiente do processo e execute `pnpm test`. O teste cria e remove as próprias contas sintéticas. Sem a variável, essa integração é pulada. Para validar o upgrade, aplique primeiro `0000` e `0001`, crie um veículo sintético, aplique `0002` e confirme a preservação do registro.
 
 ## Stack e estrutura
 
