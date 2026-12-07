@@ -131,7 +131,14 @@ export function EntryDetails({
       {row.revision > 0 && (
         <p className="text-muted">Correções registradas: {row.revision}</p>
       )}
-      {row.usageId ? (
+      {row.maintenanceId ? (
+        <Link
+          className="purchase-link"
+          href={`/manutencoes?veiculo=${row.vehicleId}&acao=servico&registro=${row.maintenanceId}#editor`}
+        >
+          Corrigir em Manutenções
+        </Link>
+      ) : row.usageId ? (
         <Link
           className="purchase-link"
           href={

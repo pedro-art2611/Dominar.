@@ -53,6 +53,10 @@ export function usageRepository(db: Database, ownerId: string) {
             .from(vehicleUsage)
             .where(byVehicle(vehicleId));
           const previous = history.find((row) => row.id === id);
+          if (previous?.maintenanceId)
+            throw new InputError(
+              "Corrija esta leitura pelo serviço de manutenção.",
+            );
           if (
             id &&
             (!previous ||

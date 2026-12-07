@@ -1,0 +1,578 @@
+.workshop {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  --workshop-border: #2b2a2e;
+  --workshop-surface: #121214;
+  --workshop-muted: #b5b3bb;
+  --workshop-red: #f41636;
+}
+.workshop :is(h1, h2, h3, p, dl, dd) {
+  margin: 0;
+}
+.workshop :is(h2, h3) {
+  color: var(--color-text);
+  line-height: 1.25;
+}
+.workshop :is(p, small, dt) {
+  color: var(--workshop-muted);
+}
+.workshop strong,
+.workshop dd {
+  color: var(--color-text);
+}
+.workshop-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.workshop-title > span {
+  background: var(--workshop-red);
+  margin: 8px 4px 0 8px;
+  transform: skewX(-21deg);
+  width: 8px;
+  height: 25px;
+  flex: none;
+  box-shadow: 10px 0 #8d1022;
+}
+.workshop-title h1 {
+  font-size: clamp(1.55rem, 3vw, 2.12rem);
+  line-height: 1.08;
+}
+.workshop-title p {
+  margin-top: 4px;
+  font-size: 0.9rem;
+}
+.workshop-toolbar,
+.workshop-filters,
+.workshop-tools,
+.workshop-tabs,
+.workshop-row-links {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.workshop-toolbar {
+  justify-content: space-between;
+}
+.workshop-filters {
+  flex: 1;
+}
+.workshop-filters .garage-field {
+  width: min(29vw, 290px);
+  min-width: 140px;
+}
+.workshop-filters select {
+  min-height: 40px;
+}
+.workshop-filters button,
+.workshop-tools .button {
+  min-height: 40px;
+}
+.workshop .workshop-primary {
+  background: #b50820;
+  border-color: #ca1028;
+  color: #fff;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  padding-inline: 18px;
+}
+.workshop .workshop-primary:hover {
+  background: #d3132e;
+}
+.workshop .workshop-primary:focus-visible {
+  clip-path: none;
+}
+.workshop-panel {
+  min-width: 0;
+  background: var(--workshop-surface);
+  border: 1px solid var(--workshop-border);
+  border-radius: 12px;
+}
+.workshop-summary,
+.workshop-board,
+.workshop-component-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: 14px;
+  align-items: stretch;
+}
+.workshop-board {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.workshop-component-grid {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: start;
+}
+.workshop-vehicle {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+  min-height: 142px;
+  overflow: hidden;
+  background: #190d11;
+}
+.workshop-vehicle-art,
+.workshop-stage-art {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0c0c0f;
+}
+.workshop-vehicle-art::after,
+.workshop-stage-art::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  pointer-events: none;
+  background: linear-gradient(
+    137deg,
+    #a30a25 0 15%,
+    #f31a34 15% 25%,
+    #790c26 25% 39%,
+    transparent 39%
+  );
+  opacity: 0.52;
+}
+.workshop-vehicle-art img,
+.workshop-stage-art img {
+  object-fit: contain;
+}
+.workshop-vehicle-art img {
+  object-fit: cover;
+}
+.workshop-vehicle > div:last-child {
+  padding: 14px 14px 14px 17px;
+  align-self: center;
+  border-left: 2px solid var(--workshop-red);
+}
+.workshop-vehicle h2,
+.workshop-detail h2,
+.workshop-panel-head h2 {
+  font-size: 1rem;
+}
+.workshop-vehicle strong,
+.workshop-kpis strong {
+  display: block;
+  font-size: clamp(1rem, 1.6vw, 1.36rem);
+}
+.workshop-vehicle small {
+  display: block;
+  margin-top: 8px;
+}
+.workshop-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  padding: 14px 0;
+}
+.workshop-kpis > div {
+  display: flex;
+  gap: 9px;
+  padding: 8px 12px;
+  min-width: 0;
+  align-items: flex-start;
+}
+.workshop-kpis > div + div {
+  border-left: 1px solid var(--workshop-border);
+}
+.workshop-kpis small {
+  display: block;
+}
+.workshop-icon {
+  display: grid;
+  place-items: center;
+  background: #35101a;
+  color: #ff4259;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  flex: none;
+}
+.workshop-panel-head,
+.workshop-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--workshop-border);
+}
+.workshop-panel-head h2,
+.workshop-panel-head a,
+.workshop-installed dt,
+.workshop-odometer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.workshop-panel-head h2 svg {
+  color: #ff4259;
+}
+.workshop-panel-head a,
+.workshop-list a {
+  font-size: 0.76rem;
+  text-decoration: none;
+}
+.workshop a:hover {
+  text-decoration: underline;
+}
+.workshop-list {
+  list-style: none;
+  padding: 0 12px;
+  margin: 0;
+}
+.workshop-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  min-width: 0;
+}
+.workshop-list li + li {
+  border-top: 1px solid var(--workshop-border);
+}
+.workshop-list li > div:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+.workshop-list small {
+  display: block;
+}
+.workshop-list strong,
+.workshop-list time {
+  font-size: 0.87rem;
+}
+.workshop-list li > strong,
+.workshop-target {
+  flex: none;
+  text-align: right;
+}
+.workshop-row-links a,
+.workshop-list li > div a,
+.workshop-detail-history a {
+  color: #f6a4af;
+}
+.workshop-row-links {
+  gap: 8px;
+}
+.workshop-service time {
+  background: #202024;
+  width: 36px;
+  padding: 4px 0;
+  text-align: center;
+  border-radius: 5px;
+  font-weight: 700;
+  flex: none;
+}
+.workshop-service time small {
+  font-size: 0.62rem;
+}
+.workshop-service .workshop-odometer {
+  display: flex;
+  white-space: nowrap;
+}
+.workshop-badge {
+  display: inline-block;
+  border: 1px solid #38363d;
+  border-radius: 5px;
+  padding: 2px 7px;
+  background: #222126;
+  color: #f2f0f4;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.workshop-badge[data-tone="done"] {
+  background: #13251c;
+  border-color: #225c40;
+  color: #8cf0b3;
+}
+.workshop-badge[data-tone="soon"] {
+  background: #312010;
+  border-color: #704719;
+  color: #ffd27e;
+}
+.workshop-badge[data-tone="late"] {
+  background: #381320;
+  border-color: #7a3348;
+  color: #ff9cae;
+}
+.workshop-tabs {
+  align-items: center;
+  gap: 7px;
+}
+.workshop-tabs a,
+.workshop-component-picker a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text);
+  border-radius: 7px;
+  border: 1px solid #333139;
+  background: #17171b;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+.workshop-tabs a[aria-current],
+.workshop-component-picker a[aria-current] {
+  background: #390d18;
+  border-color: #d1253d;
+}
+.workshop-tabs a span {
+  background: #2a272d;
+  border-radius: 12px;
+  color: #e3dfe5;
+  padding: 0 6px;
+}
+.workshop-stage {
+  overflow: hidden;
+}
+.workshop-stage-art {
+  aspect-ratio: 1.65;
+  min-height: 220px;
+}
+.workshop-art-fallback {
+  display: grid;
+  min-height: 100%;
+  place-items: center;
+  color: #77737f;
+}
+.workshop-pins {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.workshop-pins a {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  position: absolute;
+  color: white;
+  background: #141418;
+  border: 1px solid #69656b;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 0.72rem;
+  text-decoration: none;
+}
+.workshop-pins a::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: #ff2c47;
+  border: 1px solid white;
+  border-radius: 50%;
+}
+.workshop-pins a[aria-current] {
+  border-color: #ec2140;
+  background: #3a111d;
+}
+.workshop-pins [data-pin="seat"] {
+  left: 5%;
+  top: 26%;
+}
+.workshop-pins [data-pin="transmission"] {
+  left: 3%;
+  top: 54%;
+}
+.workshop-pins [data-pin="tires"] {
+  left: 9%;
+  top: 77%;
+}
+.workshop-pins [data-pin="electric"] {
+  right: 9%;
+  top: 12%;
+}
+.workshop-pins [data-pin="suspension"] {
+  right: 3%;
+  top: 32%;
+}
+.workshop-pins [data-pin="engine"] {
+  right: 7%;
+  top: 53%;
+}
+.workshop-pins [data-pin="brakes"] {
+  right: 3%;
+  top: 74%;
+}
+.workshop-component-picker {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--workshop-border);
+  padding: 10px 12px;
+}
+.workshop-component-picker > span {
+  color: var(--workshop-muted);
+  font-size: 0.76rem;
+}
+.workshop-component-picker > div,
+.workshop-detail-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.workshop-detail-head {
+  justify-content: start;
+}
+.workshop-detail-head .workshop-badge {
+  margin-left: auto;
+}
+.workshop-detail-head p {
+  font-size: 0.83rem;
+  margin-top: 4px;
+}
+.workshop-installed,
+.workshop-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 13px;
+  border-bottom: 1px solid var(--workshop-border);
+  font-size: 0.85rem;
+}
+.workshop-installed > div {
+  flex: 1 1 82px;
+}
+.workshop-installed dt {
+  font-size: 0.74rem;
+}
+.workshop-installed dd {
+  margin-top: 5px;
+  font-weight: 650;
+}
+.workshop-progress {
+  display: grid;
+}
+.workshop-progress > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.workshop-progress progress {
+  accent-color: #ec2140;
+  width: 100%;
+  height: 10px;
+}
+.workshop-detail-tools,
+.workshop-detail-history,
+.workshop-specs {
+  padding: 10px 13px;
+}
+.workshop-detail-tools .button {
+  min-height: 34px;
+  padding: 6px 8px;
+  flex: 1 1 auto;
+  font-size: 0.78rem;
+}
+.workshop-detail-tools .workshop-replace {
+  color: #ff919d;
+  border-color: #a62b41;
+}
+.workshop-detail-history {
+  font-size: 0.8rem;
+  display: grid;
+  gap: 4px;
+}
+.workshop-replacements {
+  grid-column: 1/-1;
+}
+.workshop-empty {
+  padding: 18px;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.workshop-editor .garage-form {
+  padding: 14px;
+  margin: 0;
+}
+.workshop-editor,
+.workshop-detail-history {
+  scroll-margin-top: 80px;
+}
+.workshop-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.workshop-check input[type="checkbox"] {
+  width: 1rem;
+  min-height: 1rem;
+  accent-color: #e21935;
+}
+@media (max-width: 1200px) {
+  .workshop-board {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .workshop-summary,
+  .workshop-component-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 540px) {
+  .workshop-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workshop-filters .garage-field:only-of-type {
+    flex-basis: 170px;
+  }
+  .workshop-filters .garage-field {
+    flex: 1 1 145px;
+    width: auto;
+    min-width: 0;
+  }
+  .workshop-kpis {
+    grid-template-columns: 1fr;
+  }
+  .workshop-kpis > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--workshop-border);
+  }
+  .workshop-plan,
+  .workshop-service {
+    flex-wrap: wrap;
+  }
+  .workshop-list li > div:first-of-type {
+    flex: 1 1 calc(100% - 56px);
+  }
+  .workshop-list li > strong {
+    margin-left: auto;
+  }
+  .workshop-pins {
+    display: none;
+  }
+  .workshop-stage-art {
+    min-height: 160px;
+  }
+  .workshop-detail-head {
+    flex-wrap: wrap;
+  }
+}
+
+.workshop-progress progress {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: #27262a;
+  color: #ec2140;
+  overflow: hidden;
+}
+.workshop-progress progress::-webkit-progress-bar {
+  background: #27262a;
+}
+.workshop-progress progress::-webkit-progress-value {
+  background: #ec2140;
+  border-radius: 999px;
+}
+.workshop-progress progress::-moz-progress-bar {
+  background: #ec2140;
+  border-radius: 999px;
+}

@@ -5,6 +5,7 @@ import {
   garageSelection,
   vehicle,
   vehicleUsage,
+  maintenanceService,
 } from "../../lib/db/schema.ts";
 import type { connectDatabase } from "../../lib/db/connection.ts";
 import {
@@ -178,6 +179,18 @@ export function garageRepository(db: Database, ownerId: string) {
             )
             .limit(1);
           if (later.length) return "invalid-date" as const;
+          const [laterService] = await tx
+            .select({ id: maintenanceService.id })
+            .from(maintenanceService)
+            .where(
+              and(
+                eq(maintenanceService.ownerId, ownerId),
+                eq(maintenanceService.vehicleId, id),
+                gt(maintenanceService.day, date),
+              ),
+            )
+            .limit(1);
+          if (laterService) return "invalid-date" as const;
         }
 
         const dateChange =

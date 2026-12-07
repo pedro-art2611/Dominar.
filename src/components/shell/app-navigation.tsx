@@ -8,6 +8,8 @@ import {
   LayoutDashboard,
   Package,
   Wallet,
+  Wrench,
+  Layers,
   Warehouse,
 } from "lucide-react";
 import Link from "next/link";
@@ -30,6 +32,18 @@ const destinations = [
   },
   { href: "/financeiro", label: "Financeiro", icon: Wallet, privateOnly: true },
   { href: "/utilizacao", label: "Utilização", icon: Fuel, privateOnly: true },
+  {
+    href: "/manutencoes",
+    label: "Manutenções",
+    icon: Wrench,
+    privateOnly: true,
+  },
+  {
+    href: "/componentes",
+    label: "Componentes",
+    icon: Layers,
+    privateOnly: true,
+  },
   { href: "/demonstracao", label: "Demonstração", icon: FlaskConical },
 ];
 

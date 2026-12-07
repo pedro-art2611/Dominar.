@@ -9,6 +9,7 @@ export type Field = {
   type?:
     "text" | "number" | "date" | "time" | "decimal" | "url" | "money" | "notes";
   options?: readonly { value: string; label: string }[];
+  selected?: readonly string[];
   required?: boolean;
   maxLength?: number;
 };
@@ -16,7 +17,7 @@ export type Field = {
 type Result = {
   error?: string;
   message?: string;
-  attempted?: Record<string, string>;
+  attempted?: Record<string, string | string[]>;
   revision: number;
 };
 
@@ -38,7 +39,12 @@ export function RecordForm({
       const result = await action(form);
       const attempted = result.error
         ? Object.fromEntries(
-            fields.map(({ name }) => [name, String(form.get(name) ?? "")]),
+            fields.map(({ name, selected }) => [
+              name,
+              selected
+                ? form.getAll(name).map(String)
+                : String(form.get(name) ?? ""),
+            ]),
           )
         : undefined;
       return { ...result, attempted, revision: previous.revision + 1 };
@@ -58,7 +64,34 @@ export function RecordForm({
       {fields.length > 0 && (
         <div className="garage-field-grid" key={state.revision}>
           {fields.map((field) => {
-            const value = state.attempted?.[field.name] ?? field.value ?? "";
+            const attempted = state.attempted?.[field.name];
+            if (field.selected) {
+              const selected = Array.isArray(attempted)
+                ? attempted
+                : field.selected;
+              return (
+                <fieldset className="garage-field" key={field.name}>
+                  <legend>{field.label}</legend>
+                  {field.options?.length ? (
+                    field.options.map((option) => (
+                      <label className="maintenance-check" key={option.value}>
+                        <input
+                          name={field.name}
+                          type="checkbox"
+                          value={option.value}
+                          defaultChecked={selected.includes(option.value)}
+                        />
+                        {option.label}
+                      </label>
+                    ))
+                  ) : (
+                    <span>Nenhum componente cadastrado.</span>
+                  )}
+                </fieldset>
+              );
+            }
+            const value =
+              typeof attempted === "string" ? attempted : (field.value ?? "");
             return (
               <label className="garage-field" key={field.name}>
                 <span>{field.label}</span>

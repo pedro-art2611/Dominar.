@@ -98,7 +98,9 @@ export default async function UsagePage({
   );
   const volumes = within.filter((row) => row.kind === "fuel");
   const spending = metrics.paidCents;
-  const edit = data.find((row) => row.id === query.registro);
+  const edit = data.find(
+    (row) => row.id === query.registro && !row.maintenanceId,
+  );
   const filters = "/utilizacao?veiculo=" + current.id + "&periodo=" + days;
   const location = filters + "&aba=" + (readings ? "leituras" : "eventos");
   return (

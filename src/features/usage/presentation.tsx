@@ -245,9 +245,13 @@ export function UsageHistory({
                 <td data-label="Ação">
                   <a
                     className="purchase-link"
-                    href={href + "&registro=" + row.id}
+                    href={
+                      row.maintenanceId
+                        ? `/manutencoes?veiculo=${row.vehicleId}&acao=servico&registro=${row.maintenanceId}#editor`
+                        : href + "&registro=" + row.id
+                    }
                   >
-                    Corrigir
+                    {row.maintenanceId ? "Serviço de manutenção" : "Corrigir"}
                   </a>
                 </td>
               </tr>
