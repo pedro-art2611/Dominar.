@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   ClipboardList,
   FlaskConical,
+  Fuel,
   LayoutDashboard,
   Package,
   Wallet,
@@ -28,6 +29,7 @@ const destinations = [
     privateOnly: true,
   },
   { href: "/financeiro", label: "Financeiro", icon: Wallet, privateOnly: true },
+  { href: "/utilizacao", label: "Utilização", icon: Fuel, privateOnly: true },
   { href: "/demonstracao", label: "Demonstração", icon: FlaskConical },
 ];
 

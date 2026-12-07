@@ -29,6 +29,13 @@
       "when": 1796408945222,
       "tag": "0003_financeiro",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796651082791,
+      "tag": "0004_utilizacao",
+      "breakpoints": true
     }
   ]
 }

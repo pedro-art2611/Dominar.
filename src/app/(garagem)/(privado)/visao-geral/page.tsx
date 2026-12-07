@@ -1,3 +1,5 @@
+import { privateUsage } from "../../../../features/usage/server";
+import { usageMetrics } from "../../../../features/usage/model";
 import type { Metadata } from "next";
 import { Dashboard } from "../../../../features/dashboard/dashboard";
 import {
@@ -14,23 +16,35 @@ export default async function OverviewPage() {
     readGarageSelection(),
     privateFinance(),
   ]);
+  const period = financePeriod(30);
+  const records = selected
+    ? await (await privateUsage()).list(selected.id)
+    : [];
+  const usage = selected
+    ? usageMetrics(
+        records,
+        { km: selected.initialOdometerKm, day: selected.acquiredOn },
+        period,
+      )
+    : null;
   const rows = await finance.journal({
-    ...financePeriod(30),
+    ...period,
     vehicleId: selected?.id,
   });
   const { operating, categories } = summarizeFinance(rows);
-  const spending = operating
-    ? {
-        fuel: categories.fuel,
-        maintenance: categories.maintenance,
-        equipment: categories.equipment,
-        other:
-          operating -
-          categories.fuel -
-          categories.maintenance -
-          categories.equipment,
-      }
-    : undefined;
+  const spending =
+    operating || usage?.paidCents === 0
+      ? {
+          fuel: categories.fuel,
+          maintenance: categories.maintenance,
+          equipment: categories.equipment,
+          other:
+            operating -
+            categories.fuel -
+            categories.maintenance -
+            categories.equipment,
+        }
+      : undefined;
   return (
     <Dashboard
       financialScope={
@@ -40,6 +54,7 @@ export default async function OverviewPage() {
       }
       data={{
         spending,
+        distanceKm: usage?.distanceKm ?? undefined,
         vehicle: selected
           ? {
               make: selected.make ?? undefined,
@@ -49,6 +64,14 @@ export default async function OverviewPage() {
                 selected.modelYear ?? selected.manufactureYear
               )?.toString(),
               trim: selected.trim ?? undefined,
+              odometerKm: records.some((row) => row.km !== null)
+                ? (usage?.currentKm ?? undefined)
+                : undefined,
+              averageKmPerLiter:
+                selected.powertrain === "combustion" ||
+                selected.powertrain === "hybrid"
+                  ? (usage?.average ?? undefined)
+                  : undefined,
               initialOdometerKm: selected.initialOdometerKm ?? undefined,
               powertrain: selected.powertrain ?? undefined,
               since: selected.acquiredOn ?? undefined,

@@ -131,7 +131,18 @@ export function EntryDetails({
       {row.revision > 0 && (
         <p className="text-muted">Correções registradas: {row.revision}</p>
       )}
-      <CorrectionForm entry={row} />
+      {row.usageId ? (
+        <Link
+          className="purchase-link"
+          href={
+            "/utilizacao?veiculo=" + row.vehicleId + "&registro=" + row.usageId
+          }
+        >
+          Corrigir em Utilização
+        </Link>
+      ) : (
+        <CorrectionForm entry={row} />
+      )}
     </Card>
   );
 }

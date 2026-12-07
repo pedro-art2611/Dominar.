@@ -35,7 +35,7 @@ export async function saveVehicle(
       if (!saved)
         return {
           error:
-            "Atualize a página e confira o vínculo financeiro. Edite datas de compra ou venda pelo lançamento correspondente.",
+            "Confira o histórico de odômetro e os vínculos financeiros. Datas de compra ou venda vinculadas são corrigidas no financeiro.",
         };
       savedId = current.id;
     } else {
@@ -76,7 +76,7 @@ export async function changeVehicleStatus(
   if (result === "invalid-date")
     return {
       error:
-        "Confira a data. A venda deve ocorrer na aquisição ou depois dela.",
+        "Confira a data. A venda deve ocorrer na aquisição ou depois dela e respeitar o histórico de utilização.",
     };
   if (result === "transition")
     return { error: "Essa mudança já ocorreu ou não é permitida." };

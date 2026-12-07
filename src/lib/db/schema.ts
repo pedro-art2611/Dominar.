@@ -1,3 +1,4 @@
+import { costKinds, usageKinds } from "../../features/usage/model.ts";
 import {
   MAX_CENTS,
   MAX_QUANTITY,
@@ -474,6 +475,72 @@ export const financeOperation = pgTable(
   (t) => [unique("finance_operation_owner_unique").on(t.ownerId, t.id)],
 );
 
+export const usageKind = pgEnum("usage_kind", usageKinds);
+export const usageCostKind = pgEnum("usage_cost_kind", costKinds);
+export const usageFuel = pgEnum("usage_fuel", [
+  "gasoline",
+  "ethanol",
+  "diesel",
+  "other",
+]);
+
+export const vehicleUsage = pgTable(
+  "vehicle_usage",
+  {
+    id: uuid("id").primaryKey(),
+    ownerId: text("owner_id").notNull(),
+    vehicleId: uuid("vehicle_id").notNull(),
+    kind: usageKind("kind").notNull(),
+    day: date("day").notNull(),
+    time: varchar("time", { length: 5 }),
+    km: integer("km"),
+    quantity: integer("quantity"),
+    cents: integer("cents"),
+    costKind: usageCostKind("cost_kind"),
+    fuel: usageFuel("fuel"),
+    full: boolean("full"),
+    station: varchar("station", { length: 120 }),
+    notes: varchar("notes", { length: 1000 }),
+    revision: integer("revision").notNull().default(0),
+  },
+  (t) => [
+    unique("vehicle_usage_owner_vehicle_id_uq").on(
+      t.ownerId,
+      t.vehicleId,
+      t.id,
+    ),
+    index("vehicle_usage_timeline_idx").on(t.ownerId, t.vehicleId, t.day),
+    foreignKey({
+      name: "vehicle_usage_vehicle_fk",
+      columns: [t.ownerId, t.vehicleId],
+      foreignColumns: [vehicle.ownerId, vehicle.id],
+    }).onDelete("cascade"),
+    check(
+      "vehicle_usage_limits_ck",
+      sql`${t.km} between 0 and 9999999 and coalesce(${t.quantity},1) between 1 and 999999999`,
+    ),
+    check(
+      "vehicle_usage_value_ck",
+      sql`${t.cents} between 0 and ${financeLimit}`,
+    ),
+    check(
+      "vehicle_usage_time_ck",
+      sql`${t.time} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'`,
+    ),
+    check(
+      "vehicle_usage_cost_ck",
+      sql`(${t.cents} is null) = (${t.costKind} is null)`,
+    ),
+    check(
+      "vehicle_usage_shape_ck",
+      sql`case ${t.kind}
+    when 'fuel' then ${t.quantity} is not null and ${t.cents} is not null and ${t.costKind} = 'actual' and ${t.fuel} is not null and ${t.full} is not null
+    when 'manual' then ${t.km} is not null and ${t.quantity} is null and ${t.cents} is null and ${t.fuel} is null and ${t.full} is null and ${t.station} is null
+    else ${t.fuel} is null and ${t.full} is null and ${t.station} is null end`,
+    ),
+  ],
+);
+
 export const financeEntry = pgTable(
   "finance_entry",
   {
@@ -483,6 +550,7 @@ export const financeEntry = pgTable(
       .references(() => user.id, { onDelete: "cascade" }),
     operationId: uuid("operation_id").notNull(),
     vehicleId: uuid("vehicle_id"),
+    usageId: uuid("usage_id"),
     planId: uuid("plan_id"),
     itemId: uuid("item_id"),
     equipmentId: uuid("equipment_id"),
@@ -533,6 +601,20 @@ export const financeEntry = pgTable(
       columns: [t.ownerId, t.reserveId],
       foreignColumns: [financeReserve.ownerId, financeReserve.id],
     }),
+    unique("finance_entry_usage_uq").on(t.usageId),
+    foreignKey({
+      name: "finance_entry_usage_fk",
+      columns: [t.ownerId, t.vehicleId, t.usageId],
+      foreignColumns: [
+        vehicleUsage.ownerId,
+        vehicleUsage.vehicleId,
+        vehicleUsage.id,
+      ],
+    }),
+    check(
+      "finance_entry_usage_ck",
+      sql`${t.usageId} is null or (${t.vehicleId} is not null and ${t.kind} = 'expense' and ${t.category} is not distinct from 'fuel' and ${t.planId} is null and ${t.itemId} is null)`,
+    ),
     uniqueIndex("finance_vehicle_event_uq")
       .on(t.ownerId, t.vehicleId, t.kind)
       .where(sql`${t.kind} in ('vehicle_purchase', 'vehicle_sale')`),

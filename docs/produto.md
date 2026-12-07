@@ -42,3 +42,9 @@ O empréstimo mostra saldo do principal recebido menos amortizações, com juros
 - Integração alternativa via WhatsApp, condicionada à avaliação de viabilidade, consentimento, privacidade e riscos da integração.
 
 As possibilidades acima ficam no backlog, com escopo e aprovação próprios antes de qualquer implementação.
+
+## Orçamentos de utilização
+
+Acompanhar valores mensais previstos, gastos efetivos e saldo restante por categoria fica no backlog financeiro. Uma possível etapa seguinte é oferecer transferência explícita da sobra de combustível para a reserva de manutenção. Valores iniciais e destinação devem ser configuráveis pelo proprietário e ficar separados de despesas e aportes já realizados.
+
+Também fica no backlog a conciliação explícita entre uma despesa financeira avulsa e um registro de utilização. O proprietário deverá poder localizar e confirmar a despesa correspondente, preservando o registro original, o histórico de correções e um único efeito no extrato. A combinação de proprietário, veículo, data e valor serve apenas de proteção provisória contra duplicidade.
