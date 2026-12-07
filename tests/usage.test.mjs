@@ -406,6 +406,144 @@ test(
   },
 );
 
+test(
+  "PostgreSQL bloqueia duplicidade ao mover retirada de reserva e despesa vinculada",
+  { skip: !url },
+  async () => {
+    const address = new URL(url);
+    assert.equal(address.hostname, "127.0.0.1");
+    assert.match(address.pathname, /^\/dominar_usage_test_[a-z0-9_]+$/);
+    const { db, pool } = connectDatabase(url);
+    const owner = randomUUID();
+    const finances = financeRepository(db, owner);
+    const description = "Retirada de teste";
+    const notes = null;
+    const occurredOn = "2026-01-02";
+    const fuelDay = "2026-01-03";
+    try {
+      await pool.query('insert into "user" (id,name,email) values ($1,$2,$3)', [
+        owner,
+        "Conta sintética",
+        owner + "@dominar.invalid",
+      ]);
+      const {
+        rows: [{ id: vehicleId }],
+      } = await pool.query(
+        "insert into vehicle(owner_id,model,status,powertrain) values ($1,'Moto de teste','active','combustion') returning id",
+        [owner],
+      );
+      await finances.execute(randomUUID(), {
+        action: "reserve",
+        vehicleId,
+        title: "Reserva de teste",
+        goalCents: null,
+        monthlyCents: null,
+        notes,
+      });
+      const [{ id: reserveId }] = (await finances.configuration()).reserves;
+      await finances.execute(randomUUID(), {
+        action: "reserve_deposit",
+        reserveId,
+        cents: 10000,
+        occurredOn: "2026-01-01",
+        description,
+        notes,
+      });
+      const withdrawalId = randomUUID();
+      await finances.execute(withdrawalId, {
+        action: "reserve_withdrawal",
+        reserveId,
+        cents: 5000,
+        occurredOn,
+        description,
+        notes,
+        paidCents: 3960,
+        paidCategory: "fuel",
+        paidDescription: "Despesa vinculada de teste",
+      });
+      const usageId = randomUUID();
+      await usageRepository(db, owner).save(
+        input({
+          requestId: usageId,
+          vehicleId,
+          day: fuelDay,
+          kind: "fuel",
+          quantity: "6",
+          cents: "39,60",
+          fuel: "gasoline",
+          full: "full",
+        }),
+      );
+      const journal = await finances.journal();
+      const withdrawal = journal.find(
+        (row) =>
+          row.operationId === withdrawalId && row.kind === "reserve_withdrawal",
+      );
+      const expense = journal.find(
+        (row) => row.operationId === withdrawalId && row.kind === "expense",
+      );
+      assert.equal(withdrawal.occurredOn, occurredOn);
+      assert.equal(expense.occurredOn, occurredOn);
+      assert.equal((await finances.byId(usageId)).occurredOn, fuelDay);
+      const operations = async () =>
+        (
+          await pool.query(
+            "select * from finance_operation where owner_id=$1 order by id",
+            [owner],
+          )
+        ).rows;
+      const before = await operations();
+      const correctionId = randomUUID();
+      const correction = {
+        action: "correct",
+        id: withdrawal.id,
+        revision: withdrawal.revision,
+        reason: "Corrigir a data",
+        description,
+        cents: withdrawal.cents,
+        occurredOn: fuelDay,
+        notes,
+      };
+      await assert.rejects(
+        finances.execute(correctionId, correction),
+        /possível duplicidade/i,
+      );
+      assert.deepEqual(
+        (await finances.journal()).sort((a, b) => a.id.localeCompare(b.id)),
+        journal.sort((a, b) => a.id.localeCompare(b.id)),
+      );
+      assert.deepEqual(await operations(), before);
+
+      const newDay = "2026-01-04";
+      assert.equal(
+        await finances.execute(correctionId, {
+          ...correction,
+          occurredOn: newDay,
+        }),
+        "created",
+      );
+      assert.deepEqual(await finances.byId(withdrawal.id), {
+        ...withdrawal,
+        occurredOn: newDay,
+        revision: withdrawal.revision + 1,
+      });
+      assert.deepEqual(await finances.byId(expense.id), {
+        ...expense,
+        occurredOn: newDay,
+        revision: expense.revision + 1,
+      });
+      const audited = (await operations()).find(
+        (row) => row.id === correctionId,
+      );
+      assert.equal(audited.previous.occurredOn, occurredOn);
+      assert.equal(audited.previous.linked.id, expense.id);
+      assert.equal(audited.previous.linked.occurredOn, occurredOn);
+    } finally {
+      await pool.query('delete from "user" where id=$1', [owner]);
+      await pool.end();
+    }
+  },
+);
 test("corrigir uma âncora recalcula os dois ciclos adjacentes", () => {
   const third = fuel("2026-01-04", 1440, 8000, true, 5000);
   const before = usageMetrics([...rows, third], initial, period);

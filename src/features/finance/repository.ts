@@ -568,6 +568,19 @@ export function financeRepository(db: Database, ownerId: string) {
                 "A despesa vinculada precisa caber no valor retirado.",
               );
             if (fields.occurredOn !== related.occurredOn) {
+              if (
+                related.kind === "expense" &&
+                related.category === "fuel" &&
+                related.vehicleId
+              )
+                await preventDuplicateEnergyExpense(
+                  tx,
+                  ownerId,
+                  related.vehicleId,
+                  fields.occurredOn,
+                  related.cents,
+                  false,
+                );
               await tx
                 .update(financeEntry)
                 .set({
