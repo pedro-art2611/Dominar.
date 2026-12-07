@@ -1,10 +1,12 @@
 import { validReading } from "../usage/model.ts";
-import { and, asc, eq, gt } from "drizzle-orm";
+import { and, asc, eq, gt, or } from "drizzle-orm";
 import {
   financeEntry,
   garageSelection,
   vehicle,
   vehicleUsage,
+  maintenanceService,
+  vehicleComponent,
 } from "../../lib/db/schema.ts";
 import type { connectDatabase } from "../../lib/db/connection.ts";
 import {
@@ -17,6 +19,59 @@ import type { VehicleFields } from "./validation.ts";
 
 type Database = ReturnType<typeof connectDatabase>["db"];
 export type Vehicle = typeof vehicle.$inferSelect;
+
+type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+export async function saleHistoryConflict(
+  tx: Transaction,
+  ownerId: string,
+  vehicleId: string,
+  date: string,
+) {
+  const [usage] = await tx
+    .select({ id: vehicleUsage.id })
+    .from(vehicleUsage)
+    .where(
+      and(
+        eq(vehicleUsage.ownerId, ownerId),
+        eq(vehicleUsage.vehicleId, vehicleId),
+        gt(vehicleUsage.day, date),
+      ),
+    )
+    .limit(1);
+  if (usage)
+    return "A data da movimentação conflita com o histórico de utilização.";
+
+  const [service] = await tx
+    .select({ id: maintenanceService.id })
+    .from(maintenanceService)
+    .where(
+      and(
+        eq(maintenanceService.ownerId, ownerId),
+        eq(maintenanceService.vehicleId, vehicleId),
+        gt(maintenanceService.day, date),
+      ),
+    )
+    .limit(1);
+  if (service) return "A venda conflita com o histórico de manutenção.";
+
+  const [component] = await tx
+    .select({ id: vehicleComponent.id })
+    .from(vehicleComponent)
+    .where(
+      and(
+        eq(vehicleComponent.ownerId, ownerId),
+        eq(vehicleComponent.vehicleId, vehicleId),
+        or(
+          gt(vehicleComponent.installedOn, date),
+          gt(vehicleComponent.retiredOn, date),
+        ),
+      ),
+    )
+    .limit(1);
+  if (component)
+    return "A venda conflita com o histórico de instalação ou substituição de componentes.";
+}
 
 export function garageRepository(db: Database, ownerId: string) {
   const owned = eq(vehicle.ownerId, ownerId);
@@ -72,7 +127,12 @@ export function garageRepository(db: Database, ownerId: string) {
           .for("update");
         if (!current) return false;
         if (
-          current.soldOn !== fields.soldOn ||
+          current.soldOn !== fields.soldOn &&
+          fields.soldOn &&
+          (await saleHistoryConflict(tx, ownerId, id, fields.soldOn))
+        )
+          return false;
+        if (
           current.initialOdometerKm !== fields.initialOdometerKm ||
           current.acquiredOn !== fields.acquiredOn
         ) {
@@ -88,7 +148,6 @@ export function garageRepository(db: Database, ownerId: string) {
           if (
             usage.some(
               (row) =>
-                (fields.soldOn !== null && row.day > fields.soldOn) ||
                 !validReading(row, [], {
                   km: fields.initialOdometerKm,
                   day: fields.acquiredOn,
@@ -165,20 +224,12 @@ export function garageRepository(db: Database, ownerId: string) {
         if (to === "sold" && date && row.acquiredOn && date < row.acquiredOn)
           return "invalid-date" as const;
 
-        if (to === "sold" && date) {
-          const later = await tx
-            .select({ id: vehicleUsage.id })
-            .from(vehicleUsage)
-            .where(
-              and(
-                eq(vehicleUsage.ownerId, ownerId),
-                eq(vehicleUsage.vehicleId, id),
-                gt(vehicleUsage.day, date),
-              ),
-            )
-            .limit(1);
-          if (later.length) return "invalid-date" as const;
-        }
+        if (
+          to === "sold" &&
+          date &&
+          (await saleHistoryConflict(tx, ownerId, id, date))
+        )
+          return "invalid-date" as const;
 
         const dateChange =
           to === "active" ? { acquiredOn: date } : { soldOn: date };

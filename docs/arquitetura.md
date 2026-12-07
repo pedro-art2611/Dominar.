@@ -94,3 +94,7 @@ O CI usa PostgreSQL 18 descartável e verifica a restauração de um dump de for
 ## Sprint 08 · Utilização
 
 `vehicle_usage` é a origem da série do odômetro e dos eventos de abastecimento e recarga. O vínculo composto de `finance_entry` exige a mesma conta e o mesmo veículo e impede mais de um gasto por evento. A trava de operações financeiras por proprietário e a trava do veículo serializam correções e validam o histórico junto com a garagem. A interface autenticada compartilha os cálculos do [módulo de utilização](utilizacao.md) com o dashboard. A demonstração pública mantém suas amostras independentes.
+
+## Sprint 09 · Manutenções e componentes
+
+Plano, serviço e instalação são registros distintos. A manutenção reutiliza a trava financeira do proprietário, seguida pela trava do veículo. A operação audita o estado anterior e grava serviço, leitura e despesa na mesma transação. As chaves opcionais e únicas de origem protegem a relação com a série de Utilização e o Financeiro. Componentes preservam a cadeia de substituições e vínculos com serviços, sem replicar o preço da operação. Consulte as [regras e limitações](manutencao.md).

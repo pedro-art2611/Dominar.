@@ -484,12 +484,176 @@ export const usageFuel = pgEnum("usage_fuel", [
   "other",
 ]);
 
+export const vehicleComponent = pgTable(
+  "vehicle_component",
+  {
+    id: uuid("id").primaryKey(),
+    ownerId: text("owner_id").notNull(),
+    vehicleId: uuid("vehicle_id").notNull(),
+    previousId: uuid("previous_id"),
+    title: varchar("title", { length: 100 }).notNull(),
+    category: varchar("category", { length: 20 }).notNull(),
+    position: varchar("position", { length: 80 }),
+    brand: varchar("brand", { length: 100 }),
+    model: varchar("model", { length: 100 }),
+    specs: varchar("specs", { length: 500 }),
+    installedOn: date("installed_on"),
+    installedKm: integer("installed_km"),
+    intervalKm: integer("interval_km"),
+    intervalMonths: integer("interval_months"),
+    condition: varchar("condition", { length: 120 }),
+    notes: varchar("notes", { length: 1000 }),
+    retiredOn: date("retired_on"),
+    revision: integer("revision").notNull().default(0),
+  },
+  (t) => [
+    unique("vehicle_component_scope_uq").on(t.ownerId, t.vehicleId, t.id),
+    unique("vehicle_component_previous_uq").on(t.previousId),
+    foreignKey({
+      name: "vehicle_component_vehicle_fk",
+      columns: [t.ownerId, t.vehicleId],
+      foreignColumns: [vehicle.ownerId, vehicle.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "vehicle_component_previous_fk",
+      columns: [t.ownerId, t.vehicleId, t.previousId],
+      foreignColumns: [t.ownerId, t.vehicleId, t.id],
+    }),
+    check(
+      "vehicle_component_range_ck",
+      sql`${t.installedKm} between 0 and 9999999 and coalesce(${t.intervalKm}, 1) between 1 and 9999999 and coalesce(${t.intervalMonths}, 1) between 1 and 120`,
+    ),
+    check(
+      "vehicle_component_dates_ck",
+      sql`${t.retiredOn} >= ${t.installedOn}`,
+    ),
+  ],
+);
+
+export const maintenancePlan = pgTable(
+  "maintenance_plan",
+  {
+    id: uuid("id").primaryKey(),
+    ownerId: text("owner_id").notNull(),
+    vehicleId: uuid("vehicle_id").notNull(),
+    componentId: uuid("component_id"),
+    title: varchar("title", { length: 100 }).notNull(),
+    category: varchar("category", { length: 20 }).notNull(),
+    description: varchar("description", { length: 500 }),
+    dueOn: date("due_on"),
+    dueKm: integer("due_km"),
+    intervalKm: integer("interval_km"),
+    intervalMonths: integer("interval_months"),
+    estimatedCents: integer("estimated_cents"),
+    notes: varchar("notes", { length: 1000 }),
+    cancelled: boolean("cancelled").notNull().default(false),
+    revision: integer("revision").notNull().default(0),
+  },
+  (t) => [
+    unique("maintenance_plan_scope_uq").on(t.ownerId, t.vehicleId, t.id),
+    foreignKey({
+      name: "maintenance_plan_vehicle_fk",
+      columns: [t.ownerId, t.vehicleId],
+      foreignColumns: [vehicle.ownerId, vehicle.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "maintenance_plan_component_fk",
+      columns: [t.ownerId, t.vehicleId, t.componentId],
+      foreignColumns: [
+        vehicleComponent.ownerId,
+        vehicleComponent.vehicleId,
+        vehicleComponent.id,
+      ],
+    }),
+    check(
+      "maintenance_plan_bounds_ck",
+      sql`coalesce(${t.dueKm}, 0) between 0 and 9999999 and coalesce(${t.intervalKm}, 1) between 1 and 9999999 and coalesce(${t.intervalMonths}, 1) between 1 and 120 and coalesce(${t.estimatedCents}, 0) between 0 and ${financeLimit}`,
+    ),
+    check(
+      "maintenance_plan_due_ck",
+      sql`${t.dueOn} is not null or ${t.dueKm} is not null`,
+    ),
+  ],
+);
+
+export const maintenanceService = pgTable(
+  "maintenance_service",
+  {
+    id: uuid("id").primaryKey(),
+    ownerId: text("owner_id").notNull(),
+    vehicleId: uuid("vehicle_id").notNull(),
+    planId: uuid("plan_id"),
+    category: varchar("category", { length: 20 }).notNull(),
+    title: varchar("title", { length: 100 }).notNull(),
+    description: varchar("description", { length: 500 }),
+    day: date("day").notNull(),
+    shop: varchar("shop", { length: 120 }),
+    paidCents: integer("paid_cents"),
+    notes: varchar("notes", { length: 1000 }),
+    revision: integer("revision").notNull().default(0),
+  },
+  (t) => [
+    unique("maintenance_service_scope_uq").on(t.ownerId, t.vehicleId, t.id),
+    index("maintenance_service_day_idx").on(t.ownerId, t.vehicleId, t.day),
+    foreignKey({
+      name: "maintenance_service_vehicle_fk",
+      columns: [t.ownerId, t.vehicleId],
+      foreignColumns: [vehicle.ownerId, vehicle.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "maintenance_service_plan_fk",
+      columns: [t.ownerId, t.vehicleId, t.planId],
+      foreignColumns: [
+        maintenancePlan.ownerId,
+        maintenancePlan.vehicleId,
+        maintenancePlan.id,
+      ],
+    }),
+    check(
+      "maintenance_service_amount_ck",
+      sql`${t.paidCents} between 0 and ${financeLimit}`,
+    ),
+  ],
+);
+
+export const maintenanceServiceComponent = pgTable(
+  "maintenance_service_component",
+  {
+    ownerId: text("owner_id").notNull(),
+    vehicleId: uuid("vehicle_id").notNull(),
+    serviceId: uuid("service_id").notNull(),
+    componentId: uuid("component_id").notNull(),
+  },
+  (t) => [
+    unique("maintenance_service_component_uq").on(t.serviceId, t.componentId),
+    foreignKey({
+      name: "maintenance_link_service_fk",
+      columns: [t.ownerId, t.vehicleId, t.serviceId],
+      foreignColumns: [
+        maintenanceService.ownerId,
+        maintenanceService.vehicleId,
+        maintenanceService.id,
+      ],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "maintenance_link_component_fk",
+      columns: [t.ownerId, t.vehicleId, t.componentId],
+      foreignColumns: [
+        vehicleComponent.ownerId,
+        vehicleComponent.vehicleId,
+        vehicleComponent.id,
+      ],
+    }).onDelete("cascade"),
+  ],
+);
+
 export const vehicleUsage = pgTable(
   "vehicle_usage",
   {
     id: uuid("id").primaryKey(),
     ownerId: text("owner_id").notNull(),
     vehicleId: uuid("vehicle_id").notNull(),
+    maintenanceId: uuid("maintenance_id"),
     kind: usageKind("kind").notNull(),
     day: date("day").notNull(),
     time: varchar("time", { length: 5 }),
@@ -508,6 +672,20 @@ export const vehicleUsage = pgTable(
       t.ownerId,
       t.vehicleId,
       t.id,
+    ),
+    unique("vehicle_usage_maintenance_uq").on(t.maintenanceId),
+    foreignKey({
+      name: "vehicle_usage_maintenance_fk",
+      columns: [t.ownerId, t.vehicleId, t.maintenanceId],
+      foreignColumns: [
+        maintenanceService.ownerId,
+        maintenanceService.vehicleId,
+        maintenanceService.id,
+      ],
+    }).onDelete("cascade"),
+    check(
+      "vehicle_usage_maintenance_ck",
+      sql`${t.maintenanceId} is null or (${t.id} = ${t.maintenanceId} and ${t.kind} = 'manual')`,
     ),
     index("vehicle_usage_timeline_idx").on(t.ownerId, t.vehicleId, t.day),
     foreignKey({
@@ -551,6 +729,7 @@ export const financeEntry = pgTable(
     operationId: uuid("operation_id").notNull(),
     vehicleId: uuid("vehicle_id"),
     usageId: uuid("usage_id"),
+    maintenanceId: uuid("maintenance_id"),
     planId: uuid("plan_id"),
     itemId: uuid("item_id"),
     equipmentId: uuid("equipment_id"),
@@ -601,6 +780,20 @@ export const financeEntry = pgTable(
       columns: [t.ownerId, t.reserveId],
       foreignColumns: [financeReserve.ownerId, financeReserve.id],
     }),
+    unique("finance_entry_maintenance_uq").on(t.maintenanceId),
+    foreignKey({
+      name: "finance_entry_maintenance_fk",
+      columns: [t.ownerId, t.vehicleId, t.maintenanceId],
+      foreignColumns: [
+        maintenanceService.ownerId,
+        maintenanceService.vehicleId,
+        maintenanceService.id,
+      ],
+    }),
+    check(
+      "finance_entry_maintenance_ck",
+      sql`${t.maintenanceId} is null or (${t.vehicleId} is not null and ${t.id} = ${t.maintenanceId} and ${t.kind} = 'expense' and ${t.category} is not distinct from 'maintenance' and ${t.usageId} is null and ${t.planId} is null and ${t.itemId} is null)`,
+    ),
     unique("finance_entry_usage_uq").on(t.usageId),
     foreignKey({
       name: "finance_entry_usage_fk",

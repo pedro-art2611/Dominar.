@@ -25,6 +25,7 @@ import {
   type FinanceKind,
 } from "./model.ts";
 import { isVehicleId } from "../garage/model.ts";
+import { saleHistoryConflict } from "../garage/repository.ts";
 
 type Database = ReturnType<typeof connectDatabase>["db"];
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
@@ -35,7 +36,10 @@ export async function preventDuplicateEnergyExpense(
   day: string,
   cents: number,
   fromUsage: boolean,
+  category: "fuel" | "maintenance" = "fuel",
 ) {
+  const source =
+    category === "fuel" ? financeEntry.usageId : financeEntry.maintenanceId;
   const [match] = await tx
     .select({ id: financeEntry.id })
     .from(financeEntry)
@@ -44,18 +48,18 @@ export async function preventDuplicateEnergyExpense(
         eq(financeEntry.ownerId, ownerId),
         eq(financeEntry.vehicleId, vehicleId),
         eq(financeEntry.kind, "expense"),
-        eq(financeEntry.category, "fuel"),
+        eq(financeEntry.category, category),
         eq(financeEntry.occurredOn, day),
         eq(financeEntry.cents, cents),
-        fromUsage
-          ? isNull(financeEntry.usageId)
-          : isNotNull(financeEntry.usageId),
+        fromUsage ? isNull(source) : isNotNull(source),
       ),
     )
     .limit(1);
   if (match)
     throw new InputError(
-      "Possível duplicidade: confira o gasto de combustível ou energia já lançado para este veículo, data e valor.",
+      category === "maintenance"
+        ? "Possível duplicidade: confira a despesa de manutenção já lançada para este veículo, data e valor."
+        : "Possível duplicidade: confira o gasto de combustível ou energia já lançado para este veículo, data e valor.",
     );
 }
 
@@ -201,26 +205,32 @@ export function financeRepository(db: Database, ownerId: string) {
     occurredOn: string,
   ) {
     const row = await getVehicle(tx, id);
-    const usage = await tx
-      .select()
-      .from(vehicleUsage)
-      .where(
-        and(eq(vehicleUsage.ownerId, ownerId), eq(vehicleUsage.vehicleId, id)),
-      );
-    if (
-      usage.some((entry) =>
-        kind === "vehicle_sale"
-          ? entry.day > occurredOn
-          : !validReading(entry, [], {
+    if (kind === "vehicle_sale") {
+      const conflict = await saleHistoryConflict(tx, ownerId, id, occurredOn);
+      if (conflict) throw new InputError(conflict);
+    }
+    if (kind === "vehicle_purchase") {
+      const usage = await tx
+        .select()
+        .from(vehicleUsage)
+        .where(
+          and(
+            eq(vehicleUsage.ownerId, ownerId),
+            eq(vehicleUsage.vehicleId, id),
+          ),
+        );
+      if (
+        usage.some(
+          (entry) =>
+            !validReading(entry, [], {
               km: row.initialOdometerKm,
               day: occurredOn,
             }),
+        )
       )
-    )
-      throw new InputError(
-        "A data da movimentação conflita com o histórico de utilização.",
-      );
-    if (kind === "vehicle_purchase") {
+        throw new InputError(
+          "A data da movimentação conflita com o histórico de utilização.",
+        );
       if (row.soldOn && occurredOn > row.soldOn)
         throw new InputError("A compra precisa anteceder a venda.");
       await tx
@@ -280,7 +290,7 @@ export function financeRepository(db: Database, ownerId: string) {
     const insert = async (entry: NewEntry) => {
       if (
         entry.kind === "expense" &&
-        entry.category === "fuel" &&
+        (entry.category === "fuel" || entry.category === "maintenance") &&
         entry.vehicleId
       )
         await preventDuplicateEnergyExpense(
@@ -290,6 +300,7 @@ export function financeRepository(db: Database, ownerId: string) {
           entry.occurredOn,
           entry.cents,
           false,
+          entry.category,
         );
       await tx.insert(financeEntry).values({ ...entry, ownerId, operationId });
     };
@@ -512,6 +523,10 @@ export function financeRepository(db: Database, ownerId: string) {
           .from(financeEntry)
           .where(entryKey(command.id));
         if (!old) throw unavailable();
+        if (old.maintenanceId)
+          throw new InputError(
+            "Corrija esta despesa pelo serviço de manutenção.",
+          );
         if (old.usageId)
           throw new InputError(
             "Corrija este gasto pelo registro de utilização vinculado.",
@@ -523,7 +538,7 @@ export function financeRepository(db: Database, ownerId: string) {
         const fields = entryFields(command);
         if (
           old.kind === "expense" &&
-          old.category === "fuel" &&
+          (old.category === "fuel" || old.category === "maintenance") &&
           old.vehicleId &&
           (old.occurredOn !== fields.occurredOn || old.cents !== fields.cents)
         )
@@ -534,6 +549,7 @@ export function financeRepository(db: Database, ownerId: string) {
             fields.occurredOn,
             fields.cents,
             false,
+            old.category,
           );
         if (old.kind === "vehicle_purchase" || old.kind === "vehicle_sale")
           await syncVehicle(tx, old.vehicleId!, old.kind, fields.occurredOn);
@@ -570,7 +586,8 @@ export function financeRepository(db: Database, ownerId: string) {
             if (fields.occurredOn !== related.occurredOn) {
               if (
                 related.kind === "expense" &&
-                related.category === "fuel" &&
+                (related.category === "fuel" ||
+                  related.category === "maintenance") &&
                 related.vehicleId
               )
                 await preventDuplicateEnergyExpense(
@@ -580,6 +597,7 @@ export function financeRepository(db: Database, ownerId: string) {
                   fields.occurredOn,
                   related.cents,
                   false,
+                  related.category,
                 );
               await tx
                 .update(financeEntry)

@@ -1,0 +1,3187 @@
+{
+  "id": "9239a2fa-8a9c-44e0-8946-fe82fa40780f",
+  "prevId": "56414af0-42ab-456b-aaae-15351cf9e3ee",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.account": {
+      "name": "account",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "provider_id": {
+          "name": "provider_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "access_token": {
+          "name": "access_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refresh_token": {
+          "name": "refresh_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id_token": {
+          "name": "id_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "access_token_expires_at": {
+          "name": "access_token_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refresh_token_expires_at": {
+          "name": "refresh_token_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "password": {
+          "name": "password",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "account_user_id_idx": {
+          "name": "account_user_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "account_user_id_user_id_fk": {
+          "name": "account_user_id_user_id_fk",
+          "tableFrom": "account",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "account_provider_account_id_unique": {
+          "name": "account_provider_account_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "provider_id",
+            "account_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.acquisition_item": {
+      "name": "acquisition_item",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "plan_id": {
+          "name": "plan_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "equipment_id": {
+          "name": "equipment_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "description": {
+          "name": "description",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "category": {
+          "name": "category",
+          "type": "acquisition_budget_category",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "priority": {
+          "name": "priority",
+          "type": "acquisition_priority",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "acquisition_budget_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quantity": {
+          "name": "quantity",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "unit_cents": {
+          "name": "unit_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "varchar(1000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "acquisition_item_plan_idx": {
+          "name": "acquisition_item_plan_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "plan_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "acquisition_item_plan_fk": {
+          "name": "acquisition_item_plan_fk",
+          "tableFrom": "acquisition_item",
+          "tableTo": "acquisition_plan",
+          "columnsFrom": [
+            "owner_id",
+            "plan_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "acquisition_item_equipment_fk": {
+          "name": "acquisition_item_equipment_fk",
+          "tableFrom": "acquisition_item",
+          "tableTo": "equipment",
+          "columnsFrom": [
+            "owner_id",
+            "equipment_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "acquisition_item_plan_id_uq": {
+          "name": "acquisition_item_plan_id_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "plan_id",
+            "id"
+          ]
+        },
+        "acquisition_item_plan_equipment_uq": {
+          "name": "acquisition_item_plan_equipment_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "plan_id",
+            "equipment_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "acquisition_item_quantity_money_check": {
+          "name": "acquisition_item_quantity_money_check",
+          "value": "\"acquisition_item\".\"quantity\" between 1 and 1000 and \"acquisition_item\".\"unit_cents\" between 0 and 100000000"
+        },
+        "acquisition_item_equipment_category_check": {
+          "name": "acquisition_item_equipment_category_check",
+          "value": "\"acquisition_item\".\"equipment_id\" is null or \"acquisition_item\".\"category\" in ('protection','accessories')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.acquisition_offer": {
+      "name": "acquisition_offer",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "plan_id": {
+          "name": "plan_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "price_cents": {
+          "name": "price_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "negotiated_cents": {
+          "name": "negotiated_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "additional_cents": {
+          "name": "additional_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "year": {
+          "name": "year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mileage": {
+          "name": "mileage",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "trim": {
+          "name": "trim",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "condition": {
+          "name": "condition",
+          "type": "acquisition_offer_condition",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "seller": {
+          "name": "seller",
+          "type": "acquisition_seller_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "location": {
+          "name": "location",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "url": {
+          "name": "url",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "varchar(1000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "acquisition_offer_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reference": {
+          "name": "reference",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "acquisition_offer_plan_idx": {
+          "name": "acquisition_offer_plan_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "plan_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "acquisition_offer_reference_idx": {
+          "name": "acquisition_offer_reference_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "plan_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"acquisition_offer\".\"reference\"",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "acquisition_offer_plan_fk": {
+          "name": "acquisition_offer_plan_fk",
+          "tableFrom": "acquisition_offer",
+          "tableTo": "acquisition_plan",
+          "columnsFrom": [
+            "owner_id",
+            "plan_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "acquisition_offer_reference_check": {
+          "name": "acquisition_offer_reference_check",
+          "value": "not \"acquisition_offer\".\"reference\" or \"acquisition_offer\".\"status\" <> 'discarded'"
+        },
+        "acquisition_offer_money_check": {
+          "name": "acquisition_offer_money_check",
+          "value": "\"acquisition_offer\".\"price_cents\" between 0 and 100000000 and \"acquisition_offer\".\"additional_cents\" between 0 and 100000000 and (\"acquisition_offer\".\"negotiated_cents\" is null or \"acquisition_offer\".\"negotiated_cents\" between 0 and 100000000)"
+        },
+        "acquisition_offer_mileage_year_check": {
+          "name": "acquisition_offer_mileage_year_check",
+          "value": "(\"acquisition_offer\".\"mileage\" is null or \"acquisition_offer\".\"mileage\" between 0 and 9999999) and (\"acquisition_offer\".\"year\" is null or \"acquisition_offer\".\"year\" between 1886 and 2100)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.acquisition_plan": {
+      "name": "acquisition_plan",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "acquisition_plan_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'open'"
+        },
+        "available_cents": {
+          "name": "available_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sale_vehicle_id": {
+          "name": "sale_vehicle_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sale_cents": {
+          "name": "sale_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "varchar(1000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "closed_budget": {
+          "name": "closed_budget",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "closed_at": {
+          "name": "closed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "acquisition_plan_one_open_vehicle_idx": {
+          "name": "acquisition_plan_one_open_vehicle_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "vehicle_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"acquisition_plan\".\"status\" = 'open'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "acquisition_plan_owner_id_user_id_fk": {
+          "name": "acquisition_plan_owner_id_user_id_fk",
+          "tableFrom": "acquisition_plan",
+          "tableTo": "user",
+          "columnsFrom": [
+            "owner_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "acquisition_plan_vehicle_fk": {
+          "name": "acquisition_plan_vehicle_fk",
+          "tableFrom": "acquisition_plan",
+          "tableTo": "vehicle",
+          "columnsFrom": [
+            "owner_id",
+            "vehicle_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "acquisition_plan_sale_vehicle_fk": {
+          "name": "acquisition_plan_sale_vehicle_fk",
+          "tableFrom": "acquisition_plan",
+          "tableTo": "vehicle",
+          "columnsFrom": [
+            "owner_id",
+            "sale_vehicle_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "acquisition_plan_owner_id_uq": {
+          "name": "acquisition_plan_owner_id_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "acquisition_plan_money_check": {
+          "name": "acquisition_plan_money_check",
+          "value": "(\"acquisition_plan\".\"available_cents\" is null or \"acquisition_plan\".\"available_cents\" between 0 and 100000000) and (\"acquisition_plan\".\"sale_cents\" is null or (\"acquisition_plan\".\"sale_vehicle_id\" is not null and \"acquisition_plan\".\"sale_cents\" between 0 and 100000000))"
+        },
+        "acquisition_plan_distinct_vehicle_check": {
+          "name": "acquisition_plan_distinct_vehicle_check",
+          "value": "\"acquisition_plan\".\"vehicle_id\" <> \"acquisition_plan\".\"sale_vehicle_id\""
+        },
+        "acquisition_plan_closure_check": {
+          "name": "acquisition_plan_closure_check",
+          "value": "(\"acquisition_plan\".\"status\" = 'open' and \"acquisition_plan\".\"closed_at\" is null and \"acquisition_plan\".\"closed_budget\" is null) or (\"acquisition_plan\".\"status\" <> 'open' and \"acquisition_plan\".\"closed_at\" is not null and \"acquisition_plan\".\"closed_budget\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.acquisition_step": {
+      "name": "acquisition_step",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "plan_id": {
+          "name": "plan_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "done": {
+          "name": "done",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "acquisition_step_plan_idx": {
+          "name": "acquisition_step_plan_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "plan_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "acquisition_step_plan_fk": {
+          "name": "acquisition_step_plan_fk",
+          "tableFrom": "acquisition_step",
+          "tableTo": "acquisition_plan",
+          "columnsFrom": [
+            "owner_id",
+            "plan_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.equipment": {
+      "name": "equipment",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "make": {
+          "name": "make",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "model": {
+          "name": "model",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "category": {
+          "name": "category",
+          "type": "equipment_category",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "equipment_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quantity": {
+          "name": "quantity",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estimated_cents": {
+          "name": "estimated_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "acquired_cents": {
+          "name": "acquired_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "acquired_on": {
+          "name": "acquired_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "varchar(1000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "url": {
+          "name": "url",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "equipment_owner_status_idx": {
+          "name": "equipment_owner_status_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "equipment_owner_id_user_id_fk": {
+          "name": "equipment_owner_id_user_id_fk",
+          "tableFrom": "equipment",
+          "tableTo": "user",
+          "columnsFrom": [
+            "owner_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "equipment_vehicle_fk": {
+          "name": "equipment_vehicle_fk",
+          "tableFrom": "equipment",
+          "tableTo": "vehicle",
+          "columnsFrom": [
+            "owner_id",
+            "vehicle_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "equipment_owner_id_uq": {
+          "name": "equipment_owner_id_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "equipment_quantity_money_check": {
+          "name": "equipment_quantity_money_check",
+          "value": "\"equipment\".\"quantity\" between 1 and 1000 and (\"equipment\".\"estimated_cents\" is null or \"equipment\".\"estimated_cents\" between 0 and 100000000) and (\"equipment\".\"acquired_cents\" is null or \"equipment\".\"acquired_cents\" between 0 and 100000000)"
+        },
+        "equipment_planned_check": {
+          "name": "equipment_planned_check",
+          "value": "\"equipment\".\"status\" <> 'planned' or (\"equipment\".\"acquired_on\" is null and \"equipment\".\"acquired_cents\" is null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.finance_entry": {
+      "name": "finance_entry",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "operation_id": {
+          "name": "operation_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "usage_id": {
+          "name": "usage_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "maintenance_id": {
+          "name": "maintenance_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "plan_id": {
+          "name": "plan_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "item_id": {
+          "name": "item_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "equipment_id": {
+          "name": "equipment_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "loan_id": {
+          "name": "loan_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reserve_id": {
+          "name": "reserve_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "finance_nature",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "category": {
+          "name": "category",
+          "type": "finance_category",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "description": {
+          "name": "description",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cents": {
+          "name": "cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "occurred_on": {
+          "name": "occurred_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "notes": {
+          "name": "notes",
+          "type": "varchar(1000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "finance_vehicle_event_uq": {
+          "name": "finance_vehicle_event_uq",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "vehicle_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"finance_entry\".\"kind\" in ('vehicle_purchase', 'vehicle_sale')",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "finance_entry_date_idx": {
+          "name": "finance_entry_date_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "occurred_on",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "finance_entry_vehicle_idx": {
+          "name": "finance_entry_vehicle_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "vehicle_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "occurred_on",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "finance_entry_plan_idx": {
+          "name": "finance_entry_plan_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "plan_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "finance_entry_loan_idx": {
+          "name": "finance_entry_loan_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "loan_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "finance_entry_reserve_idx": {
+          "name": "finance_entry_reserve_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "reserve_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "finance_entry_owner_id_user_id_fk": {
+          "name": "finance_entry_owner_id_user_id_fk",
+          "tableFrom": "finance_entry",
+          "tableTo": "user",
+          "columnsFrom": [
+            "owner_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "finance_entry_operation_fk": {
+          "name": "finance_entry_operation_fk",
+          "tableFrom": "finance_entry",
+          "tableTo": "finance_operation",
+          "columnsFrom": [
+            "owner_id",
+            "operation_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "finance_entry_vehicle_fk": {
+          "name": "finance_entry_vehicle_fk",
+          "tableFrom": "finance_entry",
+          "tableTo": "vehicle",
+          "columnsFrom": [
+            "owner_id",
+            "vehicle_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "finance_entry_plan_fk": {
+          "name": "finance_entry_plan_fk",
+          "tableFrom": "finance_entry",
+          "tableTo": "acquisition_plan",
+          "columnsFrom": [
+            "owner_id",
+            "plan_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "finance_entry_item_fk": {
+          "name": "finance_entry_item_fk",
+          "tableFrom": "finance_entry",
+          "tableTo": "acquisition_item",
+          "columnsFrom": [
+            "plan_id",
+            "item_id"
+          ],
+          "columnsTo": [
+            "plan_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "finance_entry_equipment_fk": {
+          "name": "finance_entry_equipment_fk",
+          "tableFrom": "finance_entry",
+          "tableTo": "equipment",
+          "columnsFrom": [
+            "owner_id",
+            "equipment_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "finance_entry_loan_fk": {
+          "name": "finance_entry_loan_fk",
+          "tableFrom": "finance_entry",
+          "tableTo": "finance_loan",
+          "columnsFrom": [
+            "owner_id",
+            "loan_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "finance_entry_reserve_fk": {
+          "name": "finance_entry_reserve_fk",
+          "tableFrom": "finance_entry",
+          "tableTo": "finance_reserve",
+          "columnsFrom": [
+            "owner_id",
+            "reserve_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "finance_entry_maintenance_fk": {
+          "name": "finance_entry_maintenance_fk",
+          "tableFrom": "finance_entry",
+          "tableTo": "maintenance_service",
+          "columnsFrom": [
+            "owner_id",
+            "vehicle_id",
+            "maintenance_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "vehicle_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "finance_entry_usage_fk": {
+          "name": "finance_entry_usage_fk",
+          "tableFrom": "finance_entry",
+          "tableTo": "vehicle_usage",
+          "columnsFrom": [
+            "owner_id",
+            "vehicle_id",
+            "usage_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "vehicle_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "finance_entry_maintenance_uq": {
+          "name": "finance_entry_maintenance_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "maintenance_id"
+          ]
+        },
+        "finance_entry_usage_uq": {
+          "name": "finance_entry_usage_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "usage_id"
+          ]
+        },
+        "finance_equipment_acquisition_uq": {
+          "name": "finance_equipment_acquisition_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_id",
+            "equipment_id"
+          ]
+        },
+        "finance_operation_nature_uq": {
+          "name": "finance_operation_nature_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_id",
+            "operation_id",
+            "kind"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "finance_entry_maintenance_ck": {
+          "name": "finance_entry_maintenance_ck",
+          "value": "\"finance_entry\".\"maintenance_id\" is null or (\"finance_entry\".\"vehicle_id\" is not null and \"finance_entry\".\"id\" = \"finance_entry\".\"maintenance_id\" and \"finance_entry\".\"kind\" = 'expense' and \"finance_entry\".\"category\" is not distinct from 'maintenance' and \"finance_entry\".\"usage_id\" is null and \"finance_entry\".\"plan_id\" is null and \"finance_entry\".\"item_id\" is null)"
+        },
+        "finance_entry_usage_ck": {
+          "name": "finance_entry_usage_ck",
+          "value": "\"finance_entry\".\"usage_id\" is null or (\"finance_entry\".\"vehicle_id\" is not null and \"finance_entry\".\"kind\" = 'expense' and \"finance_entry\".\"category\" is not distinct from 'fuel' and \"finance_entry\".\"plan_id\" is null and \"finance_entry\".\"item_id\" is null)"
+        },
+        "finance_entry_amount_ck": {
+          "name": "finance_entry_amount_ck",
+          "value": "\"finance_entry\".\"cents\" between 1 and 100000000"
+        },
+        "finance_entry_loan_ck": {
+          "name": "finance_entry_loan_ck",
+          "value": "(\"finance_entry\".\"loan_id\" is not null) = (\"finance_entry\".\"kind\" in ('loan_receipt', 'loan_principal', 'loan_interest'))"
+        },
+        "finance_entry_reserve_ck": {
+          "name": "finance_entry_reserve_ck",
+          "value": "(\"finance_entry\".\"reserve_id\" is not null) = (\"finance_entry\".\"kind\" in ('reserve_deposit', 'reserve_withdrawal'))"
+        },
+        "finance_entry_equipment_ck": {
+          "name": "finance_entry_equipment_ck",
+          "value": "(\"finance_entry\".\"equipment_id\" is not null) = (\"finance_entry\".\"kind\" = 'equipment_purchase')"
+        },
+        "finance_entry_category_ck": {
+          "name": "finance_entry_category_ck",
+          "value": "(\"finance_entry\".\"category\" is not null) = (\"finance_entry\".\"kind\" in ('expense', 'equipment_purchase'))"
+        },
+        "finance_entry_vehicle_ck": {
+          "name": "finance_entry_vehicle_ck",
+          "value": "\"finance_entry\".\"kind\" not in ('vehicle_purchase', 'vehicle_sale') or \"finance_entry\".\"vehicle_id\" is not null"
+        },
+        "finance_entry_plan_ck": {
+          "name": "finance_entry_plan_ck",
+          "value": "\"finance_entry\".\"plan_id\" is null or \"finance_entry\".\"kind\" in ('vehicle_purchase', 'equipment_purchase', 'expense')"
+        },
+        "finance_entry_item_ck": {
+          "name": "finance_entry_item_ck",
+          "value": "\"finance_entry\".\"item_id\" is null or (\"finance_entry\".\"plan_id\" is not null and \"finance_entry\".\"kind\" in ('expense', 'equipment_purchase'))"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.finance_loan": {
+      "name": "finance_loan",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "creditor": {
+          "name": "creditor",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contracted_cents": {
+          "name": "contracted_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "contracted_on": {
+          "name": "contracted_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "monthly_cents": {
+          "name": "monthly_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "varchar(1000)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "finance_loan_owner_id_user_id_fk": {
+          "name": "finance_loan_owner_id_user_id_fk",
+          "tableFrom": "finance_loan",
+          "tableTo": "user",
+          "columnsFrom": [
+            "owner_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "finance_loan_vehicle_fk": {
+          "name": "finance_loan_vehicle_fk",
+          "tableFrom": "finance_loan",
+          "tableTo": "vehicle",
+          "columnsFrom": [
+            "owner_id",
+            "vehicle_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "finance_loan_owner_unique": {
+          "name": "finance_loan_owner_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "finance_loan_amount_ck": {
+          "name": "finance_loan_amount_ck",
+          "value": "\"finance_loan\".\"contracted_cents\" between 1 and 100000000 and \"finance_loan\".\"monthly_cents\" between 0 and 100000000"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.finance_operation": {
+      "name": "finance_operation",
+      "schema": "",
+      "columns": {
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fingerprint": {
+          "name": "fingerprint",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "previous": {
+          "name": "previous",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "finance_operation_owner_id_user_id_fk": {
+          "name": "finance_operation_owner_id_user_id_fk",
+          "tableFrom": "finance_operation",
+          "tableTo": "user",
+          "columnsFrom": [
+            "owner_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "finance_operation_owner_unique": {
+          "name": "finance_operation_owner_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.finance_reserve": {
+      "name": "finance_reserve",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "goal_cents": {
+          "name": "goal_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "monthly_cents": {
+          "name": "monthly_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "varchar(1000)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "finance_reserve_owner_id_user_id_fk": {
+          "name": "finance_reserve_owner_id_user_id_fk",
+          "tableFrom": "finance_reserve",
+          "tableTo": "user",
+          "columnsFrom": [
+            "owner_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "finance_reserve_vehicle_fk": {
+          "name": "finance_reserve_vehicle_fk",
+          "tableFrom": "finance_reserve",
+          "tableTo": "vehicle",
+          "columnsFrom": [
+            "owner_id",
+            "vehicle_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "finance_reserve_owner_unique": {
+          "name": "finance_reserve_owner_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "finance_reserve_amount_ck": {
+          "name": "finance_reserve_amount_ck",
+          "value": "\"finance_reserve\".\"goal_cents\" between 1 and 100000000"
+        },
+        "finance_reserve_monthly_ck": {
+          "name": "finance_reserve_monthly_ck",
+          "value": "\"finance_reserve\".\"monthly_cents\" between 0 and 100000000"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.garage_selection": {
+      "name": "garage_selection",
+      "schema": "",
+      "columns": {
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "garage_selection_owner_vehicle_fk": {
+          "name": "garage_selection_owner_vehicle_fk",
+          "tableFrom": "garage_selection",
+          "tableTo": "vehicle",
+          "columnsFrom": [
+            "owner_id",
+            "vehicle_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.maintenance_plan": {
+      "name": "maintenance_plan",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "component_id": {
+          "name": "component_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "category": {
+          "name": "category",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "due_on": {
+          "name": "due_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "due_km": {
+          "name": "due_km",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "interval_km": {
+          "name": "interval_km",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "interval_months": {
+          "name": "interval_months",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "estimated_cents": {
+          "name": "estimated_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "varchar(1000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cancelled": {
+          "name": "cancelled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "maintenance_plan_vehicle_fk": {
+          "name": "maintenance_plan_vehicle_fk",
+          "tableFrom": "maintenance_plan",
+          "tableTo": "vehicle",
+          "columnsFrom": [
+            "owner_id",
+            "vehicle_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "maintenance_plan_component_fk": {
+          "name": "maintenance_plan_component_fk",
+          "tableFrom": "maintenance_plan",
+          "tableTo": "vehicle_component",
+          "columnsFrom": [
+            "owner_id",
+            "vehicle_id",
+            "component_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "vehicle_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "maintenance_plan_scope_uq": {
+          "name": "maintenance_plan_scope_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_id",
+            "vehicle_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "maintenance_plan_bounds_ck": {
+          "name": "maintenance_plan_bounds_ck",
+          "value": "coalesce(\"maintenance_plan\".\"due_km\", 0) between 0 and 9999999 and coalesce(\"maintenance_plan\".\"interval_km\", 1) between 1 and 9999999 and coalesce(\"maintenance_plan\".\"interval_months\", 1) between 1 and 120 and coalesce(\"maintenance_plan\".\"estimated_cents\", 0) between 0 and 100000000"
+        },
+        "maintenance_plan_due_ck": {
+          "name": "maintenance_plan_due_ck",
+          "value": "\"maintenance_plan\".\"due_on\" is not null or \"maintenance_plan\".\"due_km\" is not null"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.maintenance_service": {
+      "name": "maintenance_service",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "plan_id": {
+          "name": "plan_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "category": {
+          "name": "category",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "day": {
+          "name": "day",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shop": {
+          "name": "shop",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "paid_cents": {
+          "name": "paid_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "varchar(1000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {
+        "maintenance_service_day_idx": {
+          "name": "maintenance_service_day_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "vehicle_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "day",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "maintenance_service_vehicle_fk": {
+          "name": "maintenance_service_vehicle_fk",
+          "tableFrom": "maintenance_service",
+          "tableTo": "vehicle",
+          "columnsFrom": [
+            "owner_id",
+            "vehicle_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "maintenance_service_plan_fk": {
+          "name": "maintenance_service_plan_fk",
+          "tableFrom": "maintenance_service",
+          "tableTo": "maintenance_plan",
+          "columnsFrom": [
+            "owner_id",
+            "vehicle_id",
+            "plan_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "vehicle_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "maintenance_service_scope_uq": {
+          "name": "maintenance_service_scope_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_id",
+            "vehicle_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "maintenance_service_amount_ck": {
+          "name": "maintenance_service_amount_ck",
+          "value": "\"maintenance_service\".\"paid_cents\" between 0 and 100000000"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.maintenance_service_component": {
+      "name": "maintenance_service_component",
+      "schema": "",
+      "columns": {
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "service_id": {
+          "name": "service_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "component_id": {
+          "name": "component_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "maintenance_link_service_fk": {
+          "name": "maintenance_link_service_fk",
+          "tableFrom": "maintenance_service_component",
+          "tableTo": "maintenance_service",
+          "columnsFrom": [
+            "owner_id",
+            "vehicle_id",
+            "service_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "vehicle_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "maintenance_link_component_fk": {
+          "name": "maintenance_link_component_fk",
+          "tableFrom": "maintenance_service_component",
+          "tableTo": "vehicle_component",
+          "columnsFrom": [
+            "owner_id",
+            "vehicle_id",
+            "component_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "vehicle_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "maintenance_service_component_uq": {
+          "name": "maintenance_service_component_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "service_id",
+            "component_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.session": {
+      "name": "session",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "token": {
+          "name": "token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ip_address": {
+          "name": "ip_address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_agent": {
+          "name": "user_agent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "session_user_id_idx": {
+          "name": "session_user_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "session_user_id_user_id_fk": {
+          "name": "session_user_id_user_id_fk",
+          "tableFrom": "session",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "session_token_unique": {
+          "name": "session_token_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "token"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.user": {
+      "name": "user",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email_verified": {
+          "name": "email_verified",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "image": {
+          "name": "image",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "user_email_unique": {
+          "name": "user_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.vehicle": {
+      "name": "vehicle",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nickname": {
+          "name": "nickname",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "make": {
+          "name": "make",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "model": {
+          "name": "model",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "trim": {
+          "name": "trim",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "manufacture_year": {
+          "name": "manufacture_year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "model_year": {
+          "name": "model_year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "type": {
+          "name": "type",
+          "type": "vehicle_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "powertrain": {
+          "name": "powertrain",
+          "type": "vehicle_powertrain",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "ownership_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "initial_odometer_km": {
+          "name": "initial_odometer_km",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "acquired_on": {
+          "name": "acquired_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sold_on": {
+          "name": "sold_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "varchar(1000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "vehicle_owner_status_idx": {
+          "name": "vehicle_owner_status_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "vehicle_owner_id_user_id_fk": {
+          "name": "vehicle_owner_id_user_id_fk",
+          "tableFrom": "vehicle",
+          "tableTo": "user",
+          "columnsFrom": [
+            "owner_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "vehicle_owner_id_unique": {
+          "name": "vehicle_owner_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "vehicle_identification_check": {
+          "name": "vehicle_identification_check",
+          "value": "coalesce(nullif(btrim(\"vehicle\".\"model\"), ''), nullif(btrim(\"vehicle\".\"nickname\"), '')) is not null"
+        },
+        "vehicle_years_check": {
+          "name": "vehicle_years_check",
+          "value": "(\"vehicle\".\"manufacture_year\" between 1886 and 2100 or \"vehicle\".\"manufacture_year\" is null) and (\"vehicle\".\"model_year\" between 1886 and 2100 or \"vehicle\".\"model_year\" is null)"
+        },
+        "vehicle_odometer_check": {
+          "name": "vehicle_odometer_check",
+          "value": "\"vehicle\".\"initial_odometer_km\" between 0 and 9999999"
+        },
+        "vehicle_acquisition_status_check": {
+          "name": "vehicle_acquisition_status_check",
+          "value": "\"vehicle\".\"status\" <> 'planned' or \"vehicle\".\"acquired_on\" is null"
+        },
+        "vehicle_sale_status_check": {
+          "name": "vehicle_sale_status_check",
+          "value": "\"vehicle\".\"status\" = 'sold' or \"vehicle\".\"sold_on\" is null"
+        },
+        "vehicle_ownership_dates_check": {
+          "name": "vehicle_ownership_dates_check",
+          "value": "\"vehicle\".\"acquired_on\" <= \"vehicle\".\"sold_on\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.vehicle_component": {
+      "name": "vehicle_component",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "previous_id": {
+          "name": "previous_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "category": {
+          "name": "category",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "brand": {
+          "name": "brand",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "model": {
+          "name": "model",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "specs": {
+          "name": "specs",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "installed_on": {
+          "name": "installed_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "installed_km": {
+          "name": "installed_km",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "interval_km": {
+          "name": "interval_km",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "interval_months": {
+          "name": "interval_months",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "condition": {
+          "name": "condition",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "varchar(1000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "retired_on": {
+          "name": "retired_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "vehicle_component_vehicle_fk": {
+          "name": "vehicle_component_vehicle_fk",
+          "tableFrom": "vehicle_component",
+          "tableTo": "vehicle",
+          "columnsFrom": [
+            "owner_id",
+            "vehicle_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "vehicle_component_previous_fk": {
+          "name": "vehicle_component_previous_fk",
+          "tableFrom": "vehicle_component",
+          "tableTo": "vehicle_component",
+          "columnsFrom": [
+            "owner_id",
+            "vehicle_id",
+            "previous_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "vehicle_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "vehicle_component_scope_uq": {
+          "name": "vehicle_component_scope_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_id",
+            "vehicle_id",
+            "id"
+          ]
+        },
+        "vehicle_component_previous_uq": {
+          "name": "vehicle_component_previous_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "previous_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "vehicle_component_range_ck": {
+          "name": "vehicle_component_range_ck",
+          "value": "\"vehicle_component\".\"installed_km\" between 0 and 9999999 and coalesce(\"vehicle_component\".\"interval_km\", 1) between 1 and 9999999 and coalesce(\"vehicle_component\".\"interval_months\", 1) between 1 and 120"
+        },
+        "vehicle_component_dates_ck": {
+          "name": "vehicle_component_dates_ck",
+          "value": "\"vehicle_component\".\"retired_on\" >= \"vehicle_component\".\"installed_on\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.vehicle_usage": {
+      "name": "vehicle_usage",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vehicle_id": {
+          "name": "vehicle_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "maintenance_id": {
+          "name": "maintenance_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "usage_kind",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "day": {
+          "name": "day",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "time": {
+          "name": "time",
+          "type": "varchar(5)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "km": {
+          "name": "km",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "quantity": {
+          "name": "quantity",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cents": {
+          "name": "cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cost_kind": {
+          "name": "cost_kind",
+          "type": "usage_cost_kind",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fuel": {
+          "name": "fuel",
+          "type": "usage_fuel",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "full": {
+          "name": "full",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "station": {
+          "name": "station",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "varchar(1000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {
+        "vehicle_usage_timeline_idx": {
+          "name": "vehicle_usage_timeline_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "vehicle_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "day",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "vehicle_usage_maintenance_fk": {
+          "name": "vehicle_usage_maintenance_fk",
+          "tableFrom": "vehicle_usage",
+          "tableTo": "maintenance_service",
+          "columnsFrom": [
+            "owner_id",
+            "vehicle_id",
+            "maintenance_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "vehicle_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "vehicle_usage_vehicle_fk": {
+          "name": "vehicle_usage_vehicle_fk",
+          "tableFrom": "vehicle_usage",
+          "tableTo": "vehicle",
+          "columnsFrom": [
+            "owner_id",
+            "vehicle_id"
+          ],
+          "columnsTo": [
+            "owner_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "vehicle_usage_owner_vehicle_id_uq": {
+          "name": "vehicle_usage_owner_vehicle_id_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_id",
+            "vehicle_id",
+            "id"
+          ]
+        },
+        "vehicle_usage_maintenance_uq": {
+          "name": "vehicle_usage_maintenance_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "maintenance_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "vehicle_usage_maintenance_ck": {
+          "name": "vehicle_usage_maintenance_ck",
+          "value": "\"vehicle_usage\".\"maintenance_id\" is null or (\"vehicle_usage\".\"id\" = \"vehicle_usage\".\"maintenance_id\" and \"vehicle_usage\".\"kind\" = 'manual')"
+        },
+        "vehicle_usage_limits_ck": {
+          "name": "vehicle_usage_limits_ck",
+          "value": "\"vehicle_usage\".\"km\" between 0 and 9999999 and coalesce(\"vehicle_usage\".\"quantity\",1) between 1 and 999999999"
+        },
+        "vehicle_usage_value_ck": {
+          "name": "vehicle_usage_value_ck",
+          "value": "\"vehicle_usage\".\"cents\" between 0 and 100000000"
+        },
+        "vehicle_usage_time_ck": {
+          "name": "vehicle_usage_time_ck",
+          "value": "\"vehicle_usage\".\"time\" ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'"
+        },
+        "vehicle_usage_cost_ck": {
+          "name": "vehicle_usage_cost_ck",
+          "value": "(\"vehicle_usage\".\"cents\" is null) = (\"vehicle_usage\".\"cost_kind\" is null)"
+        },
+        "vehicle_usage_shape_ck": {
+          "name": "vehicle_usage_shape_ck",
+          "value": "case \"vehicle_usage\".\"kind\"\n    when 'fuel' then \"vehicle_usage\".\"quantity\" is not null and \"vehicle_usage\".\"cents\" is not null and \"vehicle_usage\".\"cost_kind\" = 'actual' and \"vehicle_usage\".\"fuel\" is not null and \"vehicle_usage\".\"full\" is not null\n    when 'manual' then \"vehicle_usage\".\"km\" is not null and \"vehicle_usage\".\"quantity\" is null and \"vehicle_usage\".\"cents\" is null and \"vehicle_usage\".\"fuel\" is null and \"vehicle_usage\".\"full\" is null and \"vehicle_usage\".\"station\" is null\n    else \"vehicle_usage\".\"fuel\" is null and \"vehicle_usage\".\"full\" is null and \"vehicle_usage\".\"station\" is null end"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.verification": {
+      "name": "verification",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "identifier": {
+          "name": "identifier",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "verification_identifier_idx": {
+          "name": "verification_identifier_idx",
+          "columns": [
+            {
+              "expression": "identifier",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.acquisition_budget_category": {
+      "name": "acquisition_budget_category",
+      "schema": "public",
+      "values": [
+        "acquisition",
+        "documentation",
+        "inspection",
+        "transport",
+        "protection",
+        "accessories",
+        "customization",
+        "reserve",
+        "other"
+      ]
+    },
+    "public.acquisition_budget_status": {
+      "name": "acquisition_budget_status",
+      "schema": "public",
+      "values": [
+        "planned",
+        "confirmed",
+        "excluded"
+      ]
+    },
+    "public.equipment_category": {
+      "name": "equipment_category",
+      "schema": "public",
+      "values": [
+        "helmet",
+        "jacket",
+        "pants",
+        "gloves",
+        "boots",
+        "protection",
+        "accessories",
+        "tools",
+        "other"
+      ]
+    },
+    "public.equipment_status": {
+      "name": "equipment_status",
+      "schema": "public",
+      "values": [
+        "planned",
+        "owned",
+        "sold",
+        "discarded"
+      ]
+    },
+    "public.finance_category": {
+      "name": "finance_category",
+      "schema": "public",
+      "values": [
+        "fuel",
+        "maintenance",
+        "insurance",
+        "documentation",
+        "equipment",
+        "accessories",
+        "customization",
+        "transport",
+        "parking",
+        "other"
+      ]
+    },
+    "public.finance_nature": {
+      "name": "finance_nature",
+      "schema": "public",
+      "values": [
+        "expense",
+        "vehicle_purchase",
+        "vehicle_sale",
+        "equipment_purchase",
+        "loan_receipt",
+        "loan_principal",
+        "loan_interest",
+        "reserve_deposit",
+        "reserve_withdrawal"
+      ]
+    },
+    "public.vehicle_powertrain": {
+      "name": "vehicle_powertrain",
+      "schema": "public",
+      "values": [
+        "combustion",
+        "electric",
+        "hybrid",
+        "other"
+      ]
+    },
+    "public.vehicle_type": {
+      "name": "vehicle_type",
+      "schema": "public",
+      "values": [
+        "motorcycle",
+        "car",
+        "light_truck",
+        "other"
+      ]
+    },
+    "public.acquisition_priority": {
+      "name": "acquisition_priority",
+      "schema": "public",
+      "values": [
+        "high",
+        "normal",
+        "low"
+      ]
+    },
+    "public.acquisition_offer_condition": {
+      "name": "acquisition_offer_condition",
+      "schema": "public",
+      "values": [
+        "new",
+        "used"
+      ]
+    },
+    "public.acquisition_offer_status": {
+      "name": "acquisition_offer_status",
+      "schema": "public",
+      "values": [
+        "available",
+        "negotiating",
+        "discarded"
+      ]
+    },
+    "public.ownership_status": {
+      "name": "ownership_status",
+      "schema": "public",
+      "values": [
+        "planned",
+        "active",
+        "sold"
+      ]
+    },
+    "public.acquisition_plan_status": {
+      "name": "acquisition_plan_status",
+      "schema": "public",
+      "values": [
+        "open",
+        "acquired",
+        "cancelled"
+      ]
+    },
+    "public.acquisition_seller_type": {
+      "name": "acquisition_seller_type",
+      "schema": "public",
+      "values": [
+        "store",
+        "private"
+      ]
+    },
+    "public.usage_cost_kind": {
+      "name": "usage_cost_kind",
+      "schema": "public",
+      "values": [
+        "actual",
+        "estimate"
+      ]
+    },
+    "public.usage_fuel": {
+      "name": "usage_fuel",
+      "schema": "public",
+      "values": [
+        "gasoline",
+        "ethanol",
+        "diesel",
+        "other"
+      ]
+    },
+    "public.usage_kind": {
+      "name": "usage_kind",
+      "schema": "public",
+      "values": [
+        "manual",
+        "fuel",
+        "charge"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

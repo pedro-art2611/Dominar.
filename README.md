@@ -103,3 +103,7 @@ Next.js com App Router, React, TypeScript strict, Tailwind CSS, ESLint, Prettier
 - `src/app` concentra rotas, layout, composição e estilos globais.
 - `docs` reúne [produto](docs/produto.md), [arquitetura](docs/arquitetura.md) e [identidade visual](docs/design/identidade.md).
 - [AGENTS.md](AGENTS.md) registra as regras de contribuição e o fluxo Git.
+
+## Manutenções e componentes
+
+As rotas privadas `/manutencoes` e `/componentes` tratam de revisões, serviços realizados, instalações e substituições. Veja o [guia de manutenção](docs/manutencao.md) para regras de vencimento, vínculo com Utilização e Financeiro, reservas e a migration `0005`.

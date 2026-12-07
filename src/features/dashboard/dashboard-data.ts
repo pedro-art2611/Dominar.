@@ -39,7 +39,14 @@ export type DashboardData = {
   spending?: Spending;
   distanceKm?: number;
   vehicle?: VehicleSummary;
-  upcoming?: readonly { title: string; description: string; date: string }[];
+  upcoming?: readonly {
+    title: string;
+    description: string;
+    date?: string;
+    target?: string;
+    href?: string;
+    id?: string;
+  }[];
   goals?: readonly { title: string; savedCents: number; targetCents: number }[];
 };
 

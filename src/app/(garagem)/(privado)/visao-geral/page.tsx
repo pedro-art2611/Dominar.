@@ -1,3 +1,5 @@
+import { privateMaintenance } from "../../../../features/maintenance/server";
+import { planDeadline } from "../../../../features/maintenance/model";
 import { privateUsage } from "../../../../features/usage/server";
 import { usageMetrics } from "../../../../features/usage/model";
 import type { Metadata } from "next";
@@ -27,6 +29,32 @@ export default async function OverviewPage() {
         period,
       )
     : null;
+  const maintenance = selected
+    ? await (await privateMaintenance()).list(selected.id)
+    : null;
+  const upcoming = maintenance?.plans.flatMap((plan) => {
+    const due = planDeadline(
+      plan,
+      maintenance.services.find((row) => row.planId === plan.id),
+      period.to,
+      usage?.currentKm ?? null,
+    );
+    if (due.status === "Realizado" || due.status === "Cancelado") return [];
+    const target =
+      due.km === null
+        ? undefined
+        : new Intl.NumberFormat("pt-BR").format(due.km) + " km";
+    return [
+      {
+        id: plan.id,
+        title: plan.title,
+        description: [due.status, target].filter(Boolean).join(" · "),
+        date: due.day ?? undefined,
+        target,
+        href: `/manutencoes?veiculo=${selected!.id}&acao=planejar&registro=${plan.id}#editor`,
+      },
+    ];
+  });
   const rows = await finance.journal({
     ...period,
     vehicleId: selected?.id,
@@ -54,6 +82,7 @@ export default async function OverviewPage() {
       }
       data={{
         spending,
+        upcoming,
         distanceKm: usage?.distanceKm ?? undefined,
         vehicle: selected
           ? {

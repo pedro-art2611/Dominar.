@@ -160,18 +160,22 @@ export function Dashboard({
             <ul className="dashboard-actions">
               {upcoming
                 .toSorted((first, second) =>
-                  first.date.localeCompare(second.date),
+                  (first.date ?? "9999").localeCompare(second.date ?? "9999"),
                 )
-                .map(({ title, description, date }) => (
-                  <li className="action-empty dashboard-row" key={title}>
+                .map(({ id, title, description, date, target, href }) => (
+                  <li className="action-empty dashboard-row" key={id ?? title}>
                     <span className="empty-icon">
                       <CalendarDays size={20} aria-hidden="true" />
                     </span>
                     <div>
-                      <h3>{title}</h3>
+                      <h3>{href ? <a href={href}>{title}</a> : title}</h3>
                       <p>{description}</p>
                     </div>
-                    <time dateTime={date}>{formatDate(date)}</time>
+                    {date ? (
+                      <time dateTime={date}>{formatDate(date)}</time>
+                    ) : (
+                      <span>{target}</span>
+                    )}
                   </li>
                 ))}
             </ul>
