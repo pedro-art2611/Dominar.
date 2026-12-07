@@ -1,3 +1,4 @@
+import { garageRepository } from "../src/features/garage/repository.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { randomUUID } from "node:crypto";
@@ -465,3 +466,192 @@ test("a referência da NS400Z exige fabricante, modelo e versão compatíveis", 
   assert.equal(hasNs400zReference({ ...match, trim: null }), false);
   assert.equal(hasNs400zReference({ ...match, trim: "Brooklyn Black" }), false);
 });
+
+test(
+  "PostgreSQL preserva a cronologia da venda nos quatro fluxos",
+  { skip: !url },
+  async (t) => {
+    const address = new URL(url);
+    assert.equal(address.hostname, "127.0.0.1");
+    assert.match(address.pathname, /^\/dominar_maintenance_test_[a-z0-9_]+$/);
+    const { db, pool } = connectDatabase(url);
+    const owner = randomUUID();
+    const garage = garageRepository(db, owner);
+    const finance = financeRepository(db, owner);
+    const maintenance = maintenanceRepository(db, owner);
+    const countOperations = async () =>
+      (
+        await pool.query(
+          "select count(*)::int as n from finance_operation where owner_id=$1",
+          [owner],
+        )
+      ).rows[0].n;
+    const sell = "2026-01-15",
+      early = "2026-01-10",
+      history = "2026-01-12";
+    const register = (vehicleId, fields) => {
+      const id = randomUUID(),
+        form = new FormData();
+      for (const [key, value] of Object.entries({
+        vehicleId,
+        requestId: id,
+        ...fields,
+      }))
+        form.set(key, String(value));
+      return maintenance.save(maintenanceInput(form)).then(() => id);
+    };
+    const create = async (event) => {
+      const {
+        rows: [{ id }],
+      } = await pool.query(
+        "insert into vehicle(owner_id,model,status,acquired_on) values ($1,'Veículo de teste','active','2026-01-01') returning id",
+        [owner],
+      );
+      if (event === "serviço sem odômetro") {
+        await register(id, {
+          action: "service",
+          title: "Revisão",
+          category: "revision",
+          day: history,
+        });
+      } else {
+        const part = { title: "Pneu", category: "tires", action: "component" };
+        if (event === "substituição") {
+          const old = await register(id, part);
+          await register(id, {
+            ...part,
+            action: "replace",
+            id: old,
+            revision: 0,
+            reason: "Troca",
+            installedOn: history,
+          });
+        } else
+          await register(
+            id,
+            event === "instalação" ? { ...part, installedOn: history } : part,
+          );
+      }
+      return id;
+    };
+    const sale = (vehicleId, occurredOn) => ({
+      action: "vehicle_sale",
+      vehicleId,
+      occurredOn,
+      cents: 12000,
+      description: "Venda de teste",
+      notes: null,
+    });
+    try {
+      await pool.query('insert into "user"(id,name,email) values ($1,$2,$3)', [
+        owner,
+        "Conta sintética",
+        owner + "@dominar.invalid",
+      ]);
+      for (const event of [
+        "serviço sem odômetro",
+        "instalação",
+        "substituição",
+      ]) {
+        await t.test("Edição de vendido com " + event, async () => {
+          const id = await create(event);
+          assert.equal(await garage.changeStatus(id, "sold", sell), "updated");
+          const previous = await garage.find(id);
+          assert.equal(
+            await garage.update(id, "sold", { ...previous, soldOn: early }),
+            false,
+          );
+          assert.deepEqual(await garage.find(id), previous);
+          assert.equal(
+            await garage.update(id, "sold", { ...previous, soldOn: history }),
+            true,
+          );
+          assert.equal((await garage.find(id)).soldOn, history);
+        });
+        await t.test("Venda pela Garagem com " + event, async () => {
+          const id = await create(event);
+          await garage.select(id);
+          const before = await garage.find(id);
+          assert.equal(
+            await garage.changeStatus(id, "sold", early),
+            "invalid-date",
+          );
+          assert.deepEqual(await garage.find(id), before);
+          assert.equal((await garage.selection()).selected.id, id);
+          assert.equal(
+            await garage.changeStatus(id, "sold", history),
+            "updated",
+          );
+          assert.equal((await garage.find(id)).soldOn, history);
+        });
+        await t.test("Venda no Financeiro com " + event, async () => {
+          const id = await create(event);
+          await garage.select(id);
+          const before = await garage.find(id),
+            operations = await countOperations();
+          const requestId = randomUUID();
+          await assert.rejects(
+            finance.execute(requestId, sale(id, early)),
+            /histórico/,
+          );
+          assert.deepEqual(await garage.find(id), before);
+          assert.equal((await garage.selection()).selected.id, id);
+          assert.equal((await finance.journal({ vehicleId: id })).length, 0);
+          assert.equal(await countOperations(), operations);
+          await finance.execute(requestId, sale(id, history));
+          assert.equal((await garage.find(id)).soldOn, history);
+        });
+        await t.test("Correção no Financeiro com " + event, async () => {
+          const id = await create(event);
+          await finance.execute(randomUUID(), sale(id, sell));
+          const [entry] = await finance.journal({ vehicleId: id });
+          const before = await garage.find(id),
+            operations = await countOperations();
+          const correctionId = randomUUID();
+          const correction = {
+            ...sale(id, early),
+            action: "correct",
+            id: entry.id,
+            revision: entry.revision,
+            reason: "Corrigir data",
+          };
+          await assert.rejects(
+            finance.execute(correctionId, correction),
+            /histórico/,
+          );
+          assert.deepEqual(await garage.find(id), before);
+          assert.deepEqual(await finance.byId(entry.id), entry);
+          assert.equal(await countOperations(), operations);
+          await finance.execute(correctionId, {
+            ...correction,
+            occurredOn: history,
+          });
+          assert.equal((await garage.find(id)).soldOn, history);
+          assert.equal((await finance.byId(entry.id)).occurredOn, history);
+        });
+      }
+      await t.test("Datas desconhecidas permanecem desconhecidas", async () => {
+        const id = await create("desconhecida");
+        assert.equal(await garage.changeStatus(id, "sold", null), "updated");
+        const previous = await garage.find(id);
+        assert.equal(previous.soldOn, null);
+        assert.equal(
+          await garage.update(id, "sold", { ...previous, soldOn: early }),
+          true,
+        );
+        assert.equal(
+          (await maintenance.list(id)).components[0].installedOn,
+          null,
+        );
+        assert.equal(
+          (await maintenance.list(id)).components[0].retiredOn,
+          null,
+        );
+      });
+    } finally {
+      await pool.query("delete from finance_entry where owner_id=$1", [owner]);
+      await pool.query('delete from "user" where id=$1', [owner]);
+      await pool.end();
+    }
+  },
+);

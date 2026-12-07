@@ -1,6 +1,6 @@
 import { validReading } from "../usage/model.ts";
 import { createHash } from "node:crypto";
-import { and, desc, eq, gt, gte, isNotNull, isNull, lte } from "drizzle-orm";
+import { and, desc, eq, gte, isNotNull, isNull, lte } from "drizzle-orm";
 import type { connectDatabase } from "../../lib/db/connection.ts";
 import {
   acquisitionItem,
@@ -12,7 +12,6 @@ import {
   financeReserve,
   garageSelection,
   vehicleUsage,
-  maintenanceService,
   user,
   vehicle,
 } from "../../lib/db/schema.ts";
@@ -26,6 +25,7 @@ import {
   type FinanceKind,
 } from "./model.ts";
 import { isVehicleId } from "../garage/model.ts";
+import { saleHistoryConflict } from "../garage/repository.ts";
 
 type Database = ReturnType<typeof connectDatabase>["db"];
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
@@ -205,41 +205,32 @@ export function financeRepository(db: Database, ownerId: string) {
     occurredOn: string,
   ) {
     const row = await getVehicle(tx, id);
-    const usage = await tx
-      .select()
-      .from(vehicleUsage)
-      .where(
-        and(eq(vehicleUsage.ownerId, ownerId), eq(vehicleUsage.vehicleId, id)),
-      );
-    if (
-      usage.some((entry) =>
-        kind === "vehicle_sale"
-          ? entry.day > occurredOn
-          : !validReading(entry, [], {
+    if (kind === "vehicle_sale") {
+      const conflict = await saleHistoryConflict(tx, ownerId, id, occurredOn);
+      if (conflict) throw new InputError(conflict);
+    }
+    if (kind === "vehicle_purchase") {
+      const usage = await tx
+        .select()
+        .from(vehicleUsage)
+        .where(
+          and(
+            eq(vehicleUsage.ownerId, ownerId),
+            eq(vehicleUsage.vehicleId, id),
+          ),
+        );
+      if (
+        usage.some(
+          (entry) =>
+            !validReading(entry, [], {
               km: row.initialOdometerKm,
               day: occurredOn,
             }),
-      )
-    )
-      throw new InputError(
-        "A data da movimentação conflita com o histórico de utilização.",
-      );
-    if (kind === "vehicle_sale") {
-      const [laterService] = await tx
-        .select({ id: maintenanceService.id })
-        .from(maintenanceService)
-        .where(
-          and(
-            eq(maintenanceService.ownerId, ownerId),
-            eq(maintenanceService.vehicleId, id),
-            gt(maintenanceService.day, occurredOn),
-          ),
         )
-        .limit(1);
-      if (laterService)
-        throw new InputError("A venda conflita com o histórico de manutenção.");
-    }
-    if (kind === "vehicle_purchase") {
+      )
+        throw new InputError(
+          "A data da movimentação conflita com o histórico de utilização.",
+        );
       if (row.soldOn && occurredOn > row.soldOn)
         throw new InputError("A compra precisa anteceder a venda.");
       await tx
