@@ -20,3 +20,9 @@ Cada reformulação segue quatro etapas em ordem. Prototipar os estados principa
 O proprietário aceitou provisoriamente a V1 funcional de Utilização. A página usa o shell existente e ainda está distante do protótipo apresentado. A decisão é concluir os domínios funcionais primeiro e realizar depois um redesign global com todos os protótipos aprovados. A referência de Utilização orienta a futura prototipação com instrumentos digitais e telemetria. A direção visual definitiva de Utilização ainda precisa de aprovação.
 
 Os conceitos aprovados para visão geral, garagem, detalhes, planejamento, inventário, financeiro e login seguem a direção escura, esportiva e cinematográfica. A evolução prevê garagem 3D baseada no cadastro real, movimento de câmera ao selecionar veículos, equipamentos do inventário e acessórios instalados. O cabeçalho futuro inclui pesquisa, notificações e avatar. Os botões esportivos têm recortes diagonais. A composição deve reduzir cards e etiquetas coloridas. Adicione ao repositório as referências aprovadas que ainda estiverem com o proprietário para orientar a próxima prototipação.
+
+## Sprint 09
+
+O protótipo orienta a composição das rotas Manutenções e Componentes. A ilustração e seus atalhos usam categorias cadastradas. A garagem 3D e os pontos associados a modelos interativos continuam para o redesign global, depois dos domínios funcionais.
+
+O proprietário aceitou provisoriamente o visual das duas páginas. A próxima revisão visual será o redesign global, depois dos domínios funcionais. A etapa poderá combinar Impeccable, Image-to-Code e validação iterativa no navegador.
