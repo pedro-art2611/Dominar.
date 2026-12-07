@@ -6,7 +6,8 @@ export type Field = {
   name: string;
   label: string;
   value?: string | number | null;
-  type?: "text" | "number" | "date" | "url" | "money" | "notes";
+  type?:
+    "text" | "number" | "date" | "time" | "decimal" | "url" | "money" | "notes";
   options?: readonly { value: string; label: string }[];
   required?: boolean;
   maxLength?: number;
@@ -89,9 +90,15 @@ export function RecordForm({
                     defaultValue={value}
                     required={field.required}
                     type={
-                      field.type === "money" ? "text" : (field.type ?? "text")
+                      field.type === "money" || field.type === "decimal"
+                        ? "text"
+                        : (field.type ?? "text")
                     }
-                    inputMode={field.type === "money" ? "decimal" : undefined}
+                    inputMode={
+                      field.type === "money" || field.type === "decimal"
+                        ? "decimal"
+                        : undefined
+                    }
                     placeholder={field.type === "money" ? "0,00" : undefined}
                     min={field.type === "number" ? 0 : undefined}
                     maxLength={

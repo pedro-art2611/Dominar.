@@ -48,8 +48,13 @@ async function ledger(pool) {
 async function incremental(db, pool) {
   const meta = join(scratch, "meta");
   await mkdir(meta);
-  const [auth, garage, acquisition] = journal.entries;
-  for (const [index, stage] of [auth, garage, acquisition].entries()) {
+  const [auth, garage, acquisition, financeMigration] = journal.entries;
+  for (const [index, stage] of [
+    auth,
+    garage,
+    acquisition,
+    financeMigration,
+  ].entries()) {
     const filename = stage.tag + ".sql";
     await copyFile(join("drizzle", filename), join(scratch, filename));
     await writeFile(
@@ -74,6 +79,12 @@ async function incremental(db, pool) {
         "insert into acquisition_plan (owner_id, vehicle_id, title, available_cents) select 'mvp-legacy', id, 'Plano legado', 12345 from vehicle where owner_id='mvp-legacy'",
       );
   }
+  await pool.query(
+    "insert into finance_operation (owner_id,id,fingerprint) values ('mvp-legacy','28a7a38a-5242-49c4-b250-909b46a9cd55',repeat('0',64))",
+  );
+  await pool.query(
+    "insert into finance_entry (owner_id,operation_id,vehicle_id,kind,category,description,cents,occurred_on) select owner_id,'28a7a38a-5242-49c4-b250-909b46a9cd55',id,'expense','fuel','Gasto legado',1234,'2026-01-10' from vehicle where owner_id='mvp-legacy'",
+  );
   await migrate(db, { migrationsFolder: "drizzle" });
   await migrate(db, { migrationsFolder: "drizzle" });
   assert.equal(await ledger(pool), journal.entries.length);
@@ -89,15 +100,17 @@ async function incremental(db, pool) {
   });
   const {
     rows: [finance],
-  } = await pool.query("select count(*)::int as count from finance_entry");
-  assert.equal(finance.count, 0);
+  } = await pool.query(
+    "select count(*)::int as count, sum(cents)::int as cents, count(usage_id)::int as links from finance_entry",
+  );
+  assert.deepEqual(finance, { count: 1, cents: 1234, links: 0 });
   console.log(
-    "Upgrade 0000 → 0001 → 0002 → 0003 e reaplicação preservaram a conta, o veículo e o planejamento.",
+    "Upgrade 0000 → 0001 → 0002 → 0003 → 0004 e reaplicação preservaram a conta, o veículo e o planejamento.",
   );
 }
 
 try {
-  for (const domain of ["garage", "acquisition", "finance"]) {
+  for (const domain of ["garage", "acquisition", "finance", "usage"]) {
     const database =
       "dominar_" + domain + "_test_" + randomUUID().replaceAll("-", "");
     await manager.query("create database " + database);
@@ -132,7 +145,7 @@ try {
       await manager.query("drop database " + database);
   } finally {
     await manager.end();
-    for (const entry of journal.entries.slice(0, 3))
+    for (const entry of journal.entries.slice(0, 4))
       await rm(join(scratch, entry.tag + ".sql"), { force: true });
     const meta = join(scratch, "meta");
     await rm(join(meta, "_journal.json"), { force: true });

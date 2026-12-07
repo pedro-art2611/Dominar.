@@ -1,5 +1,11 @@
-import { and, asc, eq } from "drizzle-orm";
-import { financeEntry, garageSelection, vehicle } from "../../lib/db/schema.ts";
+import { validReading } from "../usage/model.ts";
+import { and, asc, eq, gt } from "drizzle-orm";
+import {
+  financeEntry,
+  garageSelection,
+  vehicle,
+  vehicleUsage,
+} from "../../lib/db/schema.ts";
 import type { connectDatabase } from "../../lib/db/connection.ts";
 import {
   isVehicleDate,
@@ -65,6 +71,32 @@ export function garageRepository(db: Database, ownerId: string) {
           .where(and(byId(id), eq(vehicle.status, status)))
           .for("update");
         if (!current) return false;
+        if (
+          current.soldOn !== fields.soldOn ||
+          current.initialOdometerKm !== fields.initialOdometerKm ||
+          current.acquiredOn !== fields.acquiredOn
+        ) {
+          const usage = await tx
+            .select()
+            .from(vehicleUsage)
+            .where(
+              and(
+                eq(vehicleUsage.ownerId, ownerId),
+                eq(vehicleUsage.vehicleId, id),
+              ),
+            );
+          if (
+            usage.some(
+              (row) =>
+                (fields.soldOn !== null && row.day > fields.soldOn) ||
+                !validReading(row, [], {
+                  km: fields.initialOdometerKm,
+                  day: fields.acquiredOn,
+                }),
+            )
+          )
+            return false;
+        }
         if (
           current.acquiredOn !== fields.acquiredOn ||
           current.soldOn !== fields.soldOn
@@ -132,6 +164,21 @@ export function garageRepository(db: Database, ownerId: string) {
           return "transition" as const;
         if (to === "sold" && date && row.acquiredOn && date < row.acquiredOn)
           return "invalid-date" as const;
+
+        if (to === "sold" && date) {
+          const later = await tx
+            .select({ id: vehicleUsage.id })
+            .from(vehicleUsage)
+            .where(
+              and(
+                eq(vehicleUsage.ownerId, ownerId),
+                eq(vehicleUsage.vehicleId, id),
+                gt(vehicleUsage.day, date),
+              ),
+            )
+            .limit(1);
+          if (later.length) return "invalid-date" as const;
+        }
 
         const dateChange =
           to === "active" ? { acquiredOn: date } : { soldOn: date };

@@ -1,0 +1,200 @@
+@reference "../../app/globals.css";
+
+.usage-page {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+}
+.usage-toolbar,
+.usage-actions,
+.usage-filters,
+.usage-panel-heading,
+.usage-tabs {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.usage-toolbar,
+.usage-panel-heading {
+  justify-content: space-between;
+}
+.usage-actions,
+.usage-filters {
+  align-items: end;
+}
+.usage-filters label {
+  min-width: min(11rem, 100%);
+  flex: 1;
+}
+.usage-hero {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 4fr);
+  overflow: hidden;
+}
+.usage-vehicle {
+  display: grid;
+  align-content: center;
+  gap: 0.4rem;
+  padding: 1.2rem;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-primary) 33%, var(--color-surface)) 12%,
+    var(--color-surface) 65%
+  );
+  border-inline-end: 2px solid var(--color-primary);
+}
+.usage-vehicle svg {
+  color: var(--color-accent-text);
+}
+.usage-vehicle h2,
+.usage-panel h2 {
+  @apply font-heading font-semibold;
+}
+.usage-vehicle p,
+.usage-metrics dt,
+.usage-period-details dt {
+  @apply text-sm text-muted;
+}
+.usage-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  align-items: center;
+}
+.usage-metrics > div,
+.usage-period-details > div {
+  padding: 0.85rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.usage-metrics > div + div {
+  border-inline-start: 1px solid var(--color-border);
+}
+.usage-metrics dd,
+.usage-period-details dd {
+  @apply mt-1 font-heading font-semibold tabular-nums;
+}
+.usage-metrics dd {
+  font-size: clamp(0.95rem, 1.5vw, 1.35rem);
+}
+.usage-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.usage-panel {
+  display: grid;
+  gap: 0.8rem;
+  padding: clamp(0.8rem, 2vw, 1.25rem);
+  min-width: 0;
+}
+.usage-period-details {
+  display: flex;
+  flex-wrap: wrap;
+}
+.usage-tabs a {
+  @apply rounded-control border border-border px-3 py-2 text-sm;
+}
+.usage-tabs [aria-current="page"] {
+  border-color: var(--color-primary);
+  color: var(--color-accent-text);
+}
+.usage-chart {
+  width: 100%;
+  max-height: 14rem;
+}
+.usage-chart text {
+  fill: var(--color-muted);
+  font-size: 13px;
+}
+.usage-gridline {
+  stroke: var(--color-border);
+}
+.usage-form {
+  min-width: 0;
+}
+.usage-form summary {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  padding: 0.45rem 0;
+  font-weight: 650;
+}
+.usage-form summary svg {
+  color: var(--color-accent-text);
+}
+.usage-form form {
+  margin-top: 0.8rem;
+}
+.usage-cycle {
+  @apply mt-2 space-y-1 text-sm text-muted;
+}
+.usage-table-scroll {
+  min-width: 0;
+  overflow: auto;
+}
+.usage-table {
+  width: 100%;
+  text-align: start;
+  font-size: 0.875rem;
+  border-collapse: collapse;
+}
+.usage-table :is(th, td) {
+  text-align: start;
+  padding: 0.7rem 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+.usage-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 70rem) {
+  .usage-hero {
+    grid-template-columns: 1fr;
+  }
+  .usage-vehicle {
+    border-inline-end: 0;
+    border-bottom: 2px solid var(--color-primary);
+  }
+}
+@media (max-width: 48rem) {
+  .usage-panels {
+    grid-template-columns: 1fr;
+  }
+  .usage-filters {
+    width: 100%;
+  }
+  .usage-metrics > div + div {
+    border-inline-start: 0;
+  }
+  .usage-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .usage-table,
+  .usage-table tbody,
+  .usage-table tr {
+    display: block;
+  }
+  .usage-table tr {
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .usage-table :is(td, th) {
+    display: grid;
+    grid-template-columns: minmax(6.25rem, 1fr) minmax(0, 1.2fr);
+    gap: 0.55rem;
+    padding: 0.35rem 0;
+    border: 0;
+  }
+  .usage-table [data-label]::before {
+    content: attr(data-label);
+    color: var(--color-muted);
+  }
+}

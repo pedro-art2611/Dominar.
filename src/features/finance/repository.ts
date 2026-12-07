@@ -1,5 +1,6 @@
+import { validReading } from "../usage/model.ts";
 import { createHash } from "node:crypto";
-import { and, desc, eq, gte, lte } from "drizzle-orm";
+import { and, desc, eq, gte, isNotNull, isNull, lte } from "drizzle-orm";
 import type { connectDatabase } from "../../lib/db/connection.ts";
 import {
   acquisitionItem,
@@ -10,6 +11,7 @@ import {
   financeOperation,
   financeReserve,
   garageSelection,
+  vehicleUsage,
   user,
   vehicle,
 } from "../../lib/db/schema.ts";
@@ -26,6 +28,37 @@ import { isVehicleId } from "../garage/model.ts";
 
 type Database = ReturnType<typeof connectDatabase>["db"];
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+export async function preventDuplicateEnergyExpense(
+  tx: Transaction,
+  ownerId: string,
+  vehicleId: string,
+  day: string,
+  cents: number,
+  fromUsage: boolean,
+) {
+  const [match] = await tx
+    .select({ id: financeEntry.id })
+    .from(financeEntry)
+    .where(
+      and(
+        eq(financeEntry.ownerId, ownerId),
+        eq(financeEntry.vehicleId, vehicleId),
+        eq(financeEntry.kind, "expense"),
+        eq(financeEntry.category, "fuel"),
+        eq(financeEntry.occurredOn, day),
+        eq(financeEntry.cents, cents),
+        fromUsage
+          ? isNull(financeEntry.usageId)
+          : isNotNull(financeEntry.usageId),
+      ),
+    )
+    .limit(1);
+  if (match)
+    throw new InputError(
+      "Possível duplicidade: confira o gasto de combustível ou energia já lançado para este veículo, data e valor.",
+    );
+}
+
 export type FinanceEntry = typeof financeEntry.$inferSelect;
 type NewEntry = Omit<
   typeof financeEntry.$inferInsert,
@@ -168,6 +201,25 @@ export function financeRepository(db: Database, ownerId: string) {
     occurredOn: string,
   ) {
     const row = await getVehicle(tx, id);
+    const usage = await tx
+      .select()
+      .from(vehicleUsage)
+      .where(
+        and(eq(vehicleUsage.ownerId, ownerId), eq(vehicleUsage.vehicleId, id)),
+      );
+    if (
+      usage.some((entry) =>
+        kind === "vehicle_sale"
+          ? entry.day > occurredOn
+          : !validReading(entry, [], {
+              km: row.initialOdometerKm,
+              day: occurredOn,
+            }),
+      )
+    )
+      throw new InputError(
+        "A data da movimentação conflita com o histórico de utilização.",
+      );
     if (kind === "vehicle_purchase") {
       if (row.soldOn && occurredOn > row.soldOn)
         throw new InputError("A compra precisa anteceder a venda.");
@@ -225,8 +277,22 @@ export function financeRepository(db: Database, ownerId: string) {
     operationId: string,
     command: FinanceCommand,
   ) {
-    const insert = (entry: NewEntry) =>
-      tx.insert(financeEntry).values({ ...entry, ownerId, operationId });
+    const insert = async (entry: NewEntry) => {
+      if (
+        entry.kind === "expense" &&
+        entry.category === "fuel" &&
+        entry.vehicleId
+      )
+        await preventDuplicateEnergyExpense(
+          tx,
+          ownerId,
+          entry.vehicleId,
+          entry.occurredOn,
+          entry.cents,
+          false,
+        );
+      await tx.insert(financeEntry).values({ ...entry, ownerId, operationId });
+    };
     switch (command.action) {
       case "expense": {
         let vehicleId = command.vehicleId;
@@ -446,11 +512,29 @@ export function financeRepository(db: Database, ownerId: string) {
           .from(financeEntry)
           .where(entryKey(command.id));
         if (!old) throw unavailable();
+        if (old.usageId)
+          throw new InputError(
+            "Corrija este gasto pelo registro de utilização vinculado.",
+          );
         if (old.revision !== command.revision)
           throw new InputError(
             "O lançamento já mudou. Atualize a página antes de corrigi-lo.",
           );
         const fields = entryFields(command);
+        if (
+          old.kind === "expense" &&
+          old.category === "fuel" &&
+          old.vehicleId &&
+          (old.occurredOn !== fields.occurredOn || old.cents !== fields.cents)
+        )
+          await preventDuplicateEnergyExpense(
+            tx,
+            ownerId,
+            old.vehicleId,
+            fields.occurredOn,
+            fields.cents,
+            false,
+          );
         if (old.kind === "vehicle_purchase" || old.kind === "vehicle_sale")
           await syncVehicle(tx, old.vehicleId!, old.kind, fields.occurredOn);
         if (old.equipmentId)
@@ -581,35 +665,52 @@ export function financeRepository(db: Database, ownerId: string) {
               command.cents > MAX_CENTS)))
       )
         throw new InputError("Confira o valor e a data da movimentação.");
-      const fingerprint = createHash("sha256")
-        .update(JSON.stringify(command))
-        .digest("hex");
-      return db.transaction(async (tx) => {
-        // Serializa validações de saldo da conta sem bloquear as referências de suas chaves estrangeiras.
-        const [owner] = await tx
-          .select({ id: user.id })
-          .from(user)
-          .where(eq(user.id, ownerId))
-          .for("no key update");
-        if (!owner) throw unavailable();
-        const key = and(
-          eq(financeOperation.ownerId, ownerId),
-          eq(financeOperation.id, operationId),
-        );
-        const [previous] = await tx.select().from(financeOperation).where(key);
-        if (previous) {
-          if (previous.fingerprint !== fingerprint)
-            throw new InputError(
-              "Este envio já foi processado. Atualize a página para registrar outra operação.",
-            );
-          return "replayed" as const;
-        }
-        await tx
-          .insert(financeOperation)
-          .values({ ownerId, id: operationId, fingerprint });
-        await apply(tx, operationId, command);
-        return "created" as const;
-      });
+      return financeOperationTransaction(
+        db,
+        ownerId,
+        operationId,
+        command,
+        (tx) => apply(tx, operationId, command),
+      );
     },
   };
+}
+export function financeOperationTransaction(
+  db: Database,
+  ownerId: string,
+  operationId: string,
+  command: unknown,
+  mutation: (tx: Transaction) => Promise<void>,
+) {
+  if (!isVehicleId(operationId))
+    throw new InputError("Atualize a página antes de enviar a operação.");
+  const fingerprint = createHash("sha256")
+    .update(JSON.stringify(command))
+    .digest("hex");
+  return db.transaction(async (tx) => {
+    // Serializa validações de saldo da conta sem bloquear as referências de suas chaves estrangeiras.
+    const [owner] = await tx
+      .select({ id: user.id })
+      .from(user)
+      .where(eq(user.id, ownerId))
+      .for("no key update");
+    if (!owner) throw unavailable();
+    const key = and(
+      eq(financeOperation.ownerId, ownerId),
+      eq(financeOperation.id, operationId),
+    );
+    const [previous] = await tx.select().from(financeOperation).where(key);
+    if (previous) {
+      if (previous.fingerprint !== fingerprint)
+        throw new InputError(
+          "Este envio já foi processado. Atualize a página para registrar outra operação.",
+        );
+      return "replayed" as const;
+    }
+    await tx
+      .insert(financeOperation)
+      .values({ ownerId, id: operationId, fingerprint });
+    await mutation(tx);
+    return "created" as const;
+  });
 }

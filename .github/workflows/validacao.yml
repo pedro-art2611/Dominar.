@@ -60,7 +60,8 @@ jobs:
           pg_in_container pg_restore --list /tmp/dominar-ci.dump >/dev/null
           pg_in_container pg_restore -h 127.0.0.1 -U dominar_ci -d dominar_restore_ci --exit-on-error --no-owner --no-acl /tmp/dominar-ci.dump
           restored="$(pg_in_container psql -h 127.0.0.1 -U dominar_ci -d dominar_restore_ci -At -v ON_ERROR_STOP=1 -c "SELECT (SELECT count(*) FROM drizzle.__drizzle_migrations), (SELECT count(*) FROM vehicle WHERE owner_id = 'backup-ci' AND model = 'Moto sintética')")"
-          [[ "$restored" == "4|1" ]]
+          expected_migrations="$(node -p "require('./drizzle/meta/_journal.json').entries.length")"
+          [[ "$restored" == "$expected_migrations|1" ]]
           echo "Backup restaurado em PostgreSQL 18 com histórico e veículo sintético preservados."
       - name: Build de produção
         run: pnpm build
