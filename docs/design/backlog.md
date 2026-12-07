@@ -14,3 +14,9 @@ A interface atual é a V1 funcional do MVP. A [identidade oficial](identidade.md
 | Experiência global | Garantir consistência de UI e UX entre módulos, responsividade e microinterações, inclusive com movimento reduzido.            |
 
 Cada reformulação segue quatro etapas em ordem. Prototipar os estados principais e responsivos, obter aprovação do proprietário, implementar sobre os contratos funcionais existentes e validar a interface renderizada. A Sprint 07.1 registra o backlog e mantém a composição da V1.
+
+## Utilização e direção final
+
+O proprietário aceitou provisoriamente a V1 funcional de Utilização. A página usa o shell existente e ainda está distante do protótipo apresentado. A decisão é concluir os domínios funcionais primeiro e realizar depois um redesign global com todos os protótipos aprovados. A referência de Utilização orienta a futura prototipação com instrumentos digitais e telemetria. A direção visual definitiva de Utilização ainda precisa de aprovação.
+
+Os conceitos aprovados para visão geral, garagem, detalhes, planejamento, inventário, financeiro e login seguem a direção escura, esportiva e cinematográfica. A evolução prevê garagem 3D baseada no cadastro real, movimento de câmera ao selecionar veículos, equipamentos do inventário e acessórios instalados. O cabeçalho futuro inclui pesquisa, notificações e avatar. Os botões esportivos têm recortes diagonais. A composição deve reduzir cards e etiquetas coloridas. Adicione ao repositório as referências aprovadas que ainda estiverem com o proprietário para orientar a próxima prototipação.

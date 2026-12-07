@@ -90,3 +90,7 @@ A instalação limpa e a atualização incremental usam as migrations `0000` a `
 O ambiente development passou no PostgreSQL 18.7 com TLS 1.3 e verificação da identidade do servidor. As migrations `0000` a `0003` foram aplicadas e reaplicadas, com as quatro entradas conferidas no histórico. A primeira conta sintética validou login, logout, rotas privadas, garagem, planejamento, inventário, financeiro e dashboard. Uma nova execução da aplicação confirmou a persistência. Dez consultas concorrentes foram atendidas com o limite de cinco conexões e sem fila ao fim da amostra.
 
 O CI usa PostgreSQL 18 descartável e verifica a restauração de um dump de formato custom em uma base vazia, com o histórico Drizzle e um vínculo da garagem preservados. O ambiente de uso pessoal tem arquivo local, origem, segredo e conexão separados. A homologação de development e o ensaio de recuperação do CI são evidências distintas da autorização e da verificação do ambiente de uso pessoal.
+
+## Sprint 08 · Utilização
+
+`vehicle_usage` é a origem da série do odômetro e dos eventos de abastecimento e recarga. O vínculo composto de `finance_entry` exige a mesma conta e o mesmo veículo e impede mais de um gasto por evento. A trava de operações financeiras por proprietário e a trava do veículo serializam correções e validam o histórico junto com a garagem. A interface autenticada compartilha os cálculos do [módulo de utilização](utilizacao.md) com o dashboard. A demonstração pública mantém suas amostras independentes.

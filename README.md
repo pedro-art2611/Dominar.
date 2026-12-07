@@ -37,7 +37,7 @@ Para validar o build, confira ambas as rotas em desktop, tablet e mobile. Verifi
    node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('base64url'))"
    ```
 
-3. Use `pnpm db:generate --name <nome>` após editar o schema, revise o SQL e execute `pnpm db:check`. As migrations `0000_auth-inicial`, `0001_garagem`, `0002_planejamento-inventario` e `0003_financeiro` já estão versionadas. Com o banco de destino confirmado, rode `pnpm db:migrate`. Aplique migrations no Neon somente após autorização explícita do proprietário. A aplicação não executa migrations na inicialização.
+3. Use `pnpm db:generate --name <nome>` após editar o schema, revise o SQL e execute `pnpm db:check`. As migrations `0000_auth-inicial`, `0001_garagem`, `0002_planejamento-inventario`, `0003_financeiro` e `0004_utilizacao` estão versionadas. Com o banco de destino confirmado, rode `pnpm db:migrate`. Aplique migrations no Neon somente após autorização explícita do proprietário. A aplicação não executa migrations na inicialização.
 4. Crie a primeira conta em um terminal local com acesso ao banco, usando o script abaixo. O cadastro pelo navegador e pela API está fechado. Se uma conta já existir, o comando termina sem cadastrar outra.
 
    ```powershell
@@ -85,6 +85,10 @@ Acesse `/financeiro` e use as seções Visão financeira, Movimentações, Empr�
 O resumo usa os lançamentos do período e os filtros de veículo e natureza. O dashboard usa despesas operacionais dos últimos 30 dias. Quando houver veículo selecionado, ele exclui as despesas gerais da garagem. Os totais de empréstimos e reservas nas próprias seções usam o histórico inteiro.
 
 Para executar a integração financeira, aplique as migrations em um PostgreSQL descartável em `127.0.0.1` com database de nome iniciado por `dominar_finance_test_`. Informe `DOMINAR_FINANCE_TEST_DATABASE_URL` somente no ambiente do processo e rode `pnpm test`. Use bancos descartáveis separados e atualizados para a suíte de garagem e aquisição. Para validar o upgrade, aplique primeiro `0000` a `0002`, crie um plano sintético, aplique `0003` e confira que o plano foi preservado.
+
+## Utilização
+
+Abra `/utilizacao` para registrar odômetro, abastecimentos e recargas por veículo. Consulte as [regras de leitura, ciclos e integração financeira](docs/utilizacao.md).
 
 ## Validação integrada
 
