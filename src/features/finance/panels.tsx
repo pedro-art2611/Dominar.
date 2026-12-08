@@ -131,7 +131,14 @@ export function EntryDetails({
       {row.revision > 0 && (
         <p className="text-muted">Correções registradas: {row.revision}</p>
       )}
-      {row.maintenanceId ? (
+      {row.compliancePaymentId ? (
+        <Link
+          className="purchase-link"
+          href={`/seguro-documentacao?veiculo=${row.vehicleId}&aba=${row.category === "documentation" ? "documentacao" : "seguro"}&acao=payment&registro=${row.compliancePaymentId}#editor`}
+        >
+          Corrigir em Seguro e documentação
+        </Link>
+      ) : row.maintenanceId ? (
         <Link
           className="purchase-link"
           href={`/manutencoes?veiculo=${row.vehicleId}&acao=servico&registro=${row.maintenanceId}#editor`}

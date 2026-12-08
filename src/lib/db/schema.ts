@@ -719,6 +719,157 @@ export const vehicleUsage = pgTable(
   ],
 );
 
+export const insurancePolicy = pgTable(
+  "insurance_policy",
+  {
+    id: uuid("id").primaryKey(),
+    ownerId: text("owner_id").notNull(),
+    vehicleId: uuid("vehicle_id").notNull(),
+    revision: integer("revision").notNull().default(0),
+    insurer: varchar("insurer", { length: 100 }).notNull(),
+    reference: varchar("reference", { length: 100 }),
+    broker: varchar("broker", { length: 100 }),
+    contact: varchar("contact", { length: 160 }),
+    startsOn: date("starts_on").notNull(),
+    endsOn: date("ends_on").notNull(),
+    premiumCents: integer("premium_cents"),
+    method: varchar("method", { length: 20 }).notNull(),
+    endedOn: date("ended_on"),
+    ending: varchar("ending", { length: 20 }),
+    towKm: integer("tow_km"),
+    assistance: varchar("assistance", { length: 100 }),
+    notes: varchar("notes", { length: 1000 }),
+  },
+  (t) => [
+    unique("insurance_policy_scope_uq").on(t.ownerId, t.vehicleId, t.id),
+    foreignKey({
+      name: "insurance_policy_vehicle_fk",
+      columns: [t.ownerId, t.vehicleId],
+      foreignColumns: [vehicle.ownerId, vehicle.id],
+    }).onDelete("cascade"),
+    check(
+      "insurance_policy_dates_ck",
+      sql`${t.startsOn} <= ${t.endsOn} and (${t.endedOn} is null or ${t.endedOn} between ${t.startsOn} and ${t.endsOn}) and (${t.endedOn} is null) = (${t.ending} is null)`,
+    ),
+    check(
+      "insurance_policy_fields_ck",
+      sql`coalesce(${t.premiumCents},0) between 0 and ${financeLimit} and ${t.method} in ('single','installments') and (${t.ending} is null or ${t.ending} in ('cancelled','ended')) and coalesce(${t.towKm},0) between 0 and 99999`,
+    ),
+  ],
+);
+
+export const insuranceCoverage = pgTable(
+  "insurance_coverage",
+  {
+    id: uuid("id").primaryKey(),
+    ownerId: text("owner_id").notNull(),
+    vehicleId: uuid("vehicle_id").notNull(),
+    revision: integer("revision").notNull().default(0),
+    policyId: uuid("policy_id").notNull(),
+    title: varchar("title", { length: 100 }).notNull(),
+    limitCents: integer("limit_cents"),
+    fipe: integer("fipe"),
+    deductibleCents: integer("deductible_cents"),
+    notes: varchar("notes", { length: 1000 }),
+  },
+  (t) => [
+    foreignKey({
+      name: "insurance_coverage_policy_fk",
+      columns: [t.ownerId, t.vehicleId, t.policyId],
+      foreignColumns: [
+        insurancePolicy.ownerId,
+        insurancePolicy.vehicleId,
+        insurancePolicy.id,
+      ],
+    }).onDelete("cascade"),
+    check(
+      "insurance_coverage_fields_ck",
+      sql`coalesce(${t.limitCents},0) between 0 and ${financeLimit} and coalesce(${t.deductibleCents},0) between 0 and ${financeLimit} and coalesce(${t.fipe},0) between 0 and 1000`,
+    ),
+  ],
+);
+
+export const documentObligation = pgTable(
+  "document_obligation",
+  {
+    id: uuid("id").primaryKey(),
+    ownerId: text("owner_id").notNull(),
+    vehicleId: uuid("vehicle_id").notNull(),
+    revision: integer("revision").notNull().default(0),
+    kind: varchar("kind", { length: 20 }).notNull(),
+    title: varchar("title", { length: 100 }).notNull(),
+    year: integer("year"),
+    dueOn: date("due_on"),
+    expectedCents: integer("expected_cents"),
+    completedOn: date("completed_on"),
+    notes: varchar("notes", { length: 1000 }),
+  },
+  (t) => [
+    unique("document_obligation_scope_uq").on(t.ownerId, t.vehicleId, t.id),
+    foreignKey({
+      name: "document_obligation_vehicle_fk",
+      columns: [t.ownerId, t.vehicleId],
+      foreignColumns: [vehicle.ownerId, vehicle.id],
+    }).onDelete("cascade"),
+    check(
+      "document_obligation_fields_ck",
+      sql`coalesce(${t.expectedCents},0) between 0 and ${financeLimit} and ${t.year} between 1900 and 2200 or (${t.year} is null and coalesce(${t.expectedCents},0) between 0 and ${financeLimit})`,
+    ),
+  ],
+);
+
+export const compliancePayment = pgTable(
+  "compliance_payment",
+  {
+    id: uuid("id").primaryKey(),
+    ownerId: text("owner_id").notNull(),
+    vehicleId: uuid("vehicle_id").notNull(),
+    revision: integer("revision").notNull().default(0),
+    policyId: uuid("policy_id"),
+    obligationId: uuid("obligation_id"),
+    number: integer("number").notNull(),
+    dueOn: date("due_on"),
+    expectedCents: integer("expected_cents"),
+    paidOn: date("paid_on"),
+    paidCents: integer("paid_cents"),
+    notes: varchar("notes", { length: 1000 }),
+  },
+  (t) => [
+    unique("compliance_payment_scope_uq").on(t.ownerId, t.vehicleId, t.id),
+    unique("compliance_policy_payment_number_uq").on(t.policyId, t.number),
+    unique("compliance_obligation_payment_number_uq").on(
+      t.obligationId,
+      t.number,
+    ),
+    foreignKey({
+      name: "compliance_payment_policy_fk",
+      columns: [t.ownerId, t.vehicleId, t.policyId],
+      foreignColumns: [
+        insurancePolicy.ownerId,
+        insurancePolicy.vehicleId,
+        insurancePolicy.id,
+      ],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "compliance_payment_obligation_fk",
+      columns: [t.ownerId, t.vehicleId, t.obligationId],
+      foreignColumns: [
+        documentObligation.ownerId,
+        documentObligation.vehicleId,
+        documentObligation.id,
+      ],
+    }).onDelete("cascade"),
+    check(
+      "compliance_payment_source_ck",
+      sql`(${t.policyId} is null) <> (${t.obligationId} is null)`,
+    ),
+    check(
+      "compliance_payment_fields_ck",
+      sql`coalesce(${t.expectedCents},0) between 0 and ${financeLimit} and coalesce(${t.paidCents},0) between 0 and ${financeLimit} and ${t.number} between 1 and 120 and (${t.paidOn} is not null or ${t.paidCents} is null) and (${t.policyId} is null or (${t.dueOn} is not null and ${t.expectedCents} is not null))`,
+    ),
+  ],
+);
+
 export const financeEntry = pgTable(
   "finance_entry",
   {
@@ -729,6 +880,7 @@ export const financeEntry = pgTable(
     operationId: uuid("operation_id").notNull(),
     vehicleId: uuid("vehicle_id"),
     usageId: uuid("usage_id"),
+    compliancePaymentId: uuid("compliance_payment_id"),
     maintenanceId: uuid("maintenance_id"),
     planId: uuid("plan_id"),
     itemId: uuid("item_id"),
@@ -794,6 +946,21 @@ export const financeEntry = pgTable(
       "finance_entry_maintenance_ck",
       sql`${t.maintenanceId} is null or (${t.vehicleId} is not null and ${t.id} = ${t.maintenanceId} and ${t.kind} = 'expense' and ${t.category} is not distinct from 'maintenance' and ${t.usageId} is null and ${t.planId} is null and ${t.itemId} is null)`,
     ),
+    unique("finance_entry_vehicle_scope_uq").on(t.ownerId, t.vehicleId, t.id),
+    unique("finance_entry_compliance_payment_uq").on(t.compliancePaymentId),
+    foreignKey({
+      name: "finance_entry_compliance_payment_fk",
+      columns: [t.ownerId, t.vehicleId, t.compliancePaymentId],
+      foreignColumns: [
+        compliancePayment.ownerId,
+        compliancePayment.vehicleId,
+        compliancePayment.id,
+      ],
+    }),
+    check(
+      "finance_entry_compliance_payment_ck",
+      sql`${t.compliancePaymentId} is null or (${t.id} = ${t.compliancePaymentId} and ${t.vehicleId} is not null and ${t.kind} = 'expense' and coalesce(${t.category} in ('insurance','documentation'),false) and ${t.usageId} is null and ${t.maintenanceId} is null and ${t.planId} is null and ${t.itemId} is null)`,
+    ),
     unique("finance_entry_usage_uq").on(t.usageId),
     foreignKey({
       name: "finance_entry_usage_fk",
@@ -850,5 +1017,59 @@ export const financeEntry = pgTable(
       "finance_entry_item_ck",
       sql`${t.itemId} is null or (${t.planId} is not null and ${t.kind} in ('expense', 'equipment_purchase'))`,
     ),
+  ],
+);
+
+export const insuranceClaim = pgTable(
+  "insurance_claim",
+  {
+    id: uuid("id").primaryKey(),
+    ownerId: text("owner_id").notNull(),
+    vehicleId: uuid("vehicle_id").notNull(),
+    revision: integer("revision").notNull().default(0),
+    policyId: uuid("policy_id"),
+    serviceId: uuid("service_id"),
+    expenseId: uuid("expense_id"),
+    day: date("day").notNull(),
+    kind: varchar("kind", { length: 20 }).notNull(),
+    description: varchar("description", { length: 500 }).notNull(),
+    protocol: varchar("protocol", { length: 100 }),
+    state: varchar("state", { length: 20 }).notNull(),
+    notes: varchar("notes", { length: 1000 }),
+  },
+  (t) => [
+    unique("insurance_claim_scope_uq").on(t.ownerId, t.vehicleId, t.id),
+    foreignKey({
+      name: "insurance_claim_vehicle_fk",
+      columns: [t.ownerId, t.vehicleId],
+      foreignColumns: [vehicle.ownerId, vehicle.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "insurance_claim_policy_fk",
+      columns: [t.ownerId, t.vehicleId, t.policyId],
+      foreignColumns: [
+        insurancePolicy.ownerId,
+        insurancePolicy.vehicleId,
+        insurancePolicy.id,
+      ],
+    }),
+    foreignKey({
+      name: "insurance_claim_service_fk",
+      columns: [t.ownerId, t.vehicleId, t.serviceId],
+      foreignColumns: [
+        maintenanceService.ownerId,
+        maintenanceService.vehicleId,
+        maintenanceService.id,
+      ],
+    }),
+    foreignKey({
+      name: "insurance_claim_expense_fk",
+      columns: [t.ownerId, t.vehicleId, t.expenseId],
+      foreignColumns: [
+        financeEntry.ownerId,
+        financeEntry.vehicleId,
+        financeEntry.id,
+      ],
+    }),
   ],
 );

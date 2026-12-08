@@ -14,7 +14,8 @@ import {
 import { InputError } from "../acquisition/input.ts";
 import {
   financeOperationTransaction,
-  preventDuplicateEnergyExpense,
+  preventDuplicateExpense,
+  preventRemovingClaimExpense,
 } from "../finance/repository.ts";
 import { validReading } from "../usage/model.ts";
 import type { maintenanceInput } from "./input.ts";
@@ -455,7 +456,7 @@ export function maintenanceRepository(db: Database, ownerId: string) {
               oldExpense.cents !== expense.cents ||
               oldExpense.occurredOn !== expense.occurredOn
             )
-              await preventDuplicateEnergyExpense(
+              await preventDuplicateExpense(
                 tx,
                 ownerId,
                 vehicleId,
@@ -478,7 +479,10 @@ export function maintenanceRepository(db: Database, ownerId: string) {
                 category: "maintenance",
                 kind: "expense",
               });
-          } else if (oldExpense) await tx.delete(financeEntry).where(chargeKey);
+          } else if (oldExpense) {
+            await preventRemovingClaimExpense(tx, oldExpense);
+            await tx.delete(financeEntry).where(chargeKey);
+          }
         },
       );
     },

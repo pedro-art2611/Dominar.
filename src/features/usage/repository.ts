@@ -9,7 +9,8 @@ import {
 import { InputError } from "../acquisition/input.ts";
 import {
   financeOperationTransaction,
-  preventDuplicateEnergyExpense,
+  preventDuplicateExpense,
+  preventRemovingClaimExpense,
 } from "../finance/repository.ts";
 import type { parseUsage } from "./input.ts";
 import { validReading } from "./model.ts";
@@ -142,7 +143,7 @@ export function usageRepository(db: Database, ownerId: string) {
               entry.cents !== paid.cents ||
               entry.occurredOn !== paid.occurredOn
             )
-              await preventDuplicateEnergyExpense(
+              await preventDuplicateExpense(
                 tx,
                 ownerId,
                 vehicleId,
@@ -166,7 +167,10 @@ export function usageRepository(db: Database, ownerId: string) {
                 kind: "expense",
                 category: "fuel",
               });
-          } else if (entry) await tx.delete(financeEntry).where(linked);
+          } else if (entry) {
+            await preventRemovingClaimExpense(tx, entry);
+            await tx.delete(financeEntry).where(linked);
+          }
         },
       );
     },

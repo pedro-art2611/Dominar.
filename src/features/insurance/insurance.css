@@ -1,0 +1,621 @@
+.insurance {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  --insurance-line: #323035;
+  --insurance-surface: #131315;
+  --insurance-muted: #bdb9c1;
+  --insurance-red: #ff2342;
+}
+.insurance :is(h1, h2, h3, p, ul) {
+  margin: 0;
+}
+.insurance :is(h2, h3, strong) {
+  color: var(--color-text);
+}
+.insurance p,
+.insurance small {
+  color: var(--insurance-muted);
+}
+.insurance :is(p, small, strong, a, td) {
+  overflow-wrap: anywhere;
+}
+.insurance-top {
+  display: grid;
+  gap: 15px;
+}
+.insurance-title {
+  display: flex;
+  gap: 19px;
+  align-items: flex-start;
+}
+.insurance-title > span {
+  flex: none;
+  width: 10px;
+  height: 32px;
+  margin: 5px 6px 0 7px;
+  background: var(--insurance-red);
+  box-shadow: 11px 0 #990e27;
+  transform: skewX(-24deg);
+}
+.insurance-title h1 {
+  font-size: clamp(1.45rem, 3.05vw, 2.52rem);
+  line-height: 1.08;
+  font-weight: 750;
+  letter-spacing: -0.045em;
+}
+.insurance-title p {
+  margin-top: 5px;
+  font-size: 0.93rem;
+}
+.insurance-vehicle-form,
+.insurance-year {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+}
+.insurance-vehicle-form .garage-field {
+  width: min(350px, 100%);
+}
+.insurance-vehicle-form select,
+.insurance-year select {
+  min-height: 42px;
+}
+.insurance-panel {
+  min-width: 0;
+  background: var(--insurance-surface);
+  border: 1px solid var(--insurance-line);
+  border-radius: 13px;
+}
+.insurance-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.35fr) minmax(0, 0.65fr);
+  min-height: 128px;
+  overflow: hidden;
+  background: linear-gradient(107deg, #221014 0%, #131315 46%, #111114 100%);
+}
+.insurance-hero-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #9993a0;
+}
+.insurance-hero-art::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 46%;
+  background: linear-gradient(
+    136deg,
+    #e50f30 0 18%,
+    #910d25 18% 29%,
+    #ff1939 29% 39%,
+    #600b21 39% 53%,
+    transparent 53%
+  );
+  opacity: 0.75;
+  pointer-events: none;
+}
+.insurance-hero-art img {
+  object-fit: contain;
+  mix-blend-mode: lighten;
+}
+.insurance-hero-copy {
+  align-self: center;
+  border-left: 3px solid var(--insurance-red);
+  padding: 7px 14px 9px clamp(13px, 2vw, 25px);
+}
+.insurance-hero-copy h2 {
+  font-size: clamp(1.35rem, 3.2vw, 2.4rem);
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.insurance-hero-copy p {
+  margin-top: 6px;
+  font-size: clamp(0.78rem, 1.45vw, 1.03rem);
+}
+.insurance-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 5px;
+  border-bottom: 1px solid var(--insurance-line);
+}
+.insurance-tabs a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 43px;
+  padding: 6px clamp(9px, 2vw, 22px);
+  background: #18181b;
+  border-radius: 9px 9px 0 0;
+  border-bottom: 3px solid transparent;
+  color: var(--color-text);
+  text-decoration: none;
+  font-size: 0.88rem;
+}
+.insurance-tabs a:hover {
+  background: #282329;
+}
+.insurance-tabs a[aria-current] {
+  border-bottom-color: var(--insurance-red);
+  background: linear-gradient(145deg, #39131c, #21161b);
+  font-weight: 700;
+}
+.insurance-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr);
+  gap: 13px;
+  align-items: start;
+}
+.insurance-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--insurance-line);
+}
+.insurance-panel-head h2 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 1.08rem;
+  letter-spacing: -0.025em;
+}
+.insurance-panel-head h2 svg {
+  color: #ff8794;
+}
+.insurance-add {
+  min-height: 34px;
+  font-size: 0.8rem;
+  padding: 5px 9px;
+}
+.insurance-policy-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.66fr);
+  gap: 11px;
+  padding: 15px 16px 8px;
+  align-items: center;
+}
+.insurance-policy-top > div + div {
+  border-left: 1px solid var(--insurance-line);
+  padding-left: 10px;
+}
+.insurance-policy-top small {
+  display: block;
+  font-size: 0.8rem;
+}
+.insurance-policy-top h2 {
+  font-size: clamp(1.15rem, 2vw, 1.6rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.insurance-policy-top strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.3;
+  font-size: clamp(0.78rem, 1.2vw, 1.08rem);
+}
+.insurance-policy-top strong svg {
+  flex: none;
+}
+.insurance-kicker {
+  text-transform: uppercase;
+}
+.insurance-policy-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 3px 16px 9px;
+  font-size: 0.76rem;
+}
+.insurance a:not(.button):not([aria-current]) {
+  text-underline-offset: 3px;
+}
+.insurance-policy-links a,
+.insurance-payment-body a,
+.insurance-coverages a,
+.insurance-docs a,
+.insurance-records > li > a:not(.insurance-due-link),
+.insurance-table a {
+  color: #ffa5af;
+}
+.insurance-policy-links a,
+.insurance-coverages a,
+.insurance-payment-body a {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.insurance-coverages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--insurance-line);
+  border-bottom: 1px solid var(--insurance-line);
+  margin: 0 16px;
+}
+.insurance-coverages > div {
+  min-width: 0;
+  padding: 9px 9px 9px 0;
+}
+.insurance-coverages > div + div {
+  padding: 9px 0 9px 12px;
+  border-left: 1px solid var(--insurance-line);
+}
+.insurance-coverages ul,
+.insurance-records,
+.insurance-payments {
+  list-style: none;
+  padding: 0;
+}
+.insurance-coverages li {
+  display: flex;
+  gap: 7px;
+  align-items: start;
+  margin: 4px 0;
+  font-size: 0.85rem;
+}
+.insurance-coverages li svg {
+  flex: none;
+  margin-top: 2px;
+}
+.insurance-coverages small {
+  display: block;
+}
+.insurance-coverages h3 {
+  font-size: 0.98rem;
+}
+.insurance-coverages a {
+  font-size: 0.83rem;
+}
+.insurance-deductibles li {
+  justify-content: space-between;
+  border-bottom: 1px solid #29282d;
+  padding-bottom: 3px;
+}
+.insurance-assistance {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+}
+.insurance-policy-notes {
+  padding: 7px 16px 0;
+  font-size: 0.82rem;
+}
+.insurance-installments {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 16px 5px;
+}
+.insurance-installments > div:first-child {
+  flex: none;
+}
+.insurance-installments small,
+.insurance-installments strong {
+  display: block;
+}
+.insurance-segments {
+  display: flex;
+  min-width: 45px;
+  flex: 1;
+  gap: 3px;
+}
+.insurance-segments span {
+  flex: 1;
+  min-width: 0;
+  height: 10px;
+  border-radius: 4px;
+  background: #353438;
+}
+.insurance-segments span[data-paid="true"] {
+  background: var(--insurance-red);
+}
+.insurance-segments progress {
+  width: 100%;
+  accent-color: var(--insurance-red);
+}
+.insurance-payment-body {
+  padding: 4px 16px 12px;
+  font-size: 0.8rem;
+}
+.insurance-payments li {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.35fr auto;
+  gap: 7px;
+  align-items: center;
+  padding: 5px 0;
+  border-bottom: 1px solid #29282d;
+}
+.insurance-payment-body > a {
+  margin-top: 6px;
+}
+.insurance-due {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.insurance-records {
+  padding: 0 13px;
+}
+.insurance-records > li {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--insurance-line);
+}
+.insurance-records > li > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.insurance-records strong {
+  font-size: 0.91rem;
+}
+.insurance-records small {
+  display: block;
+}
+.insurance-due-link {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, auto) auto;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+.insurance-due-link:hover {
+  background: #21151b;
+}
+.insurance-icon {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  color: #ff8794;
+  background: #30151d;
+  border-radius: 7px;
+}
+.insurance-due-value {
+  text-align: right;
+  max-width: 110px;
+}
+.insurance-due-value strong {
+  display: block;
+  font-size: 0.8rem;
+}
+.insurance-due-action {
+  margin-top: auto;
+  padding: 10px 13px 13px;
+}
+.insurance .insurance-primary {
+  display: flex;
+  justify-content: center;
+  color: #fff;
+  background: #be0a27;
+  border-color: #de1537;
+  min-height: 43px;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+.insurance .insurance-primary:hover {
+  background: #d01134;
+}
+.insurance .insurance-primary:focus-visible {
+  clip-path: none;
+}
+.insurance-badge {
+  display: inline-block;
+  border-radius: 999px;
+  border: 1px solid #3e3c43;
+  padding: 2px 8px;
+  background: #26252a;
+  font-size: 0.72rem;
+  color: var(--color-text);
+}
+.insurance-history {
+  padding: 0 12px 10px;
+}
+.insurance-history .insurance-panel-head {
+  padding-left: 4px;
+}
+.insurance-history-tabs a {
+  min-height: 37px;
+  font-size: 0.8rem;
+}
+.insurance-table-wrap {
+  max-width: 100%;
+  overflow: auto;
+}
+.insurance-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+  text-align: left;
+}
+.insurance-table :is(td, th) {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--insurance-line);
+}
+.insurance-table th {
+  font-size: 0.74rem;
+  color: var(--insurance-muted);
+}
+.insurance-empty {
+  padding: 16px;
+}
+.insurance-empty > * + * {
+  margin-top: 6px;
+}
+.insurance-editor {
+  scroll-margin-top: 85px;
+}
+.insurance-editor .garage-form {
+  margin: 0;
+  padding: 12px;
+}
+.insurance-year {
+  padding: 9px 13px;
+}
+.insurance-docs {
+  padding: 0 13px;
+}
+.insurance-docs article {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--insurance-line);
+}
+.insurance-docs article > header {
+  display: flex;
+  align-items: start;
+  gap: 9px;
+  justify-content: space-between;
+}
+.insurance-docs h3 {
+  font-size: 0.96rem;
+}
+.insurance-docs p,
+.insurance-docs .insurance-payments {
+  font-size: 0.83rem;
+}
+.insurance-docs .insurance-policy-links {
+  padding: 6px 0 0;
+}
+@media (max-width: 1080px) {
+  .insurance-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .insurance-title {
+    gap: 12px;
+  }
+  .insurance-title > span {
+    height: 24px;
+  }
+  .insurance-hero {
+    min-height: 115px;
+    grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
+  }
+  .insurance-tabs {
+    gap: 4px;
+  }
+  .insurance-tabs a {
+    min-height: 41px;
+    padding-inline: 7px;
+    gap: 4px;
+    font-size: 0.75rem;
+  }
+  .insurance-tabs svg {
+    width: 16px;
+  }
+  .insurance-policy-top {
+    grid-template-columns: 1fr 1fr;
+  }
+  .insurance-policy-top > div:first-child {
+    grid-column: 1/-1;
+  }
+  .insurance-policy-top > div:nth-child(2) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .insurance-due-link {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .insurance-due-link > svg {
+    display: none;
+  }
+  .insurance-records > li {
+    flex-wrap: wrap;
+  }
+  .insurance-payment-body .insurance-payments li,
+  .insurance-docs .insurance-payments li {
+    grid-template-columns: 1fr 1fr;
+  }
+  .insurance-installments {
+    flex-wrap: wrap;
+  }
+  .insurance-segments {
+    flex: 1 1 100%;
+    order: 3;
+  }
+  .insurance-history {
+    padding-inline: 7px;
+  }
+  .insurance-table :is(td, th) {
+    padding: 6px 4px;
+    font-size: 0.68rem;
+  }
+}
+
+.insurance-top {
+  background-image:
+    linear-gradient(0deg, rgba(10, 10, 12, 0.21), transparent),
+    url("/seguro/oficina.webp");
+  background-size: cover;
+  background-position: center 48%;
+  background-repeat: no-repeat;
+  border-radius: 13px 13px 0 0;
+}
+.insurance-payment-body summary {
+  cursor: pointer;
+  color: #ffd0d5;
+  margin: 6px 0 4px;
+}
+@media (max-width: 560px) {
+  .insurance-top {
+    background-image:
+      linear-gradient(90deg, #0b0a0c 12%, rgba(11, 10, 12, 0.58)),
+      url("/seguro/oficina.webp");
+    background-position: 65% center;
+  }
+}
+
+@media (max-width: 560px) {
+  .insurance-coverages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .insurance-coverages > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--insurance-line);
+    padding: 9px 0;
+  }
+  .insurance-deductibles strong {
+    white-space: nowrap;
+  }
+  .insurance-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .insurance-table,
+  .insurance-table tbody {
+    display: block;
+  }
+  .insurance-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px 10px;
+    padding: 9px 4px;
+    border-bottom: 1px solid var(--insurance-line);
+  }
+  .insurance-table td {
+    border: 0;
+    padding: 0;
+    font-size: 0.8rem;
+  }
+  .insurance-table td:first-child {
+    grid-column: 1 / -1;
+    font-weight: 700;
+  }
+  .insurance-table td:last-child {
+    text-align: right;
+  }
+}

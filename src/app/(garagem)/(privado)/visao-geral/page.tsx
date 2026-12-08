@@ -1,3 +1,5 @@
+import { privateInsurance } from "../../../../features/insurance/server";
+import { insuranceUpcoming } from "../../../../features/insurance/model";
 import { privateMaintenance } from "../../../../features/maintenance/server";
 import { planDeadline } from "../../../../features/maintenance/model";
 import { privateUsage } from "../../../../features/usage/server";
@@ -55,6 +57,22 @@ export default async function OverviewPage() {
       },
     ];
   });
+  const insurance = selected
+    ? await (await privateInsurance()).list(selected.id)
+    : null;
+  const obligations =
+    insurance && selected
+      ? insuranceUpcoming(insurance, period.to)
+          .slice(0, 6)
+          .map((row) => ({
+            id: row.id,
+            title: row.title,
+            description: row.detail,
+            date: row.day ?? undefined,
+            target: row.day ? undefined : "Sem data informada",
+            href: `/seguro-documentacao?veiculo=${selected.id}&aba=${row.tab}&acao=${row.action}&registro=${row.id}#editor`,
+          }))
+      : [];
   const rows = await finance.journal({
     ...period,
     vehicleId: selected?.id,
@@ -82,7 +100,7 @@ export default async function OverviewPage() {
       }
       data={{
         spending,
-        upcoming,
+        upcoming: [...(upcoming ?? []), ...obligations],
         distanceKm: usage?.distanceKm ?? undefined,
         vehicle: selected
           ? {

@@ -99,8 +99,30 @@ async function incremental(db, pool) {
   await pool.query(
     "insert into vehicle_usage (id,owner_id,vehicle_id,kind,day,km) select '8a72741a-a0df-43f9-a13c-07bcbb904762','mvp-legacy',id,'manual','2026-01-10',0 from vehicle where owner_id='mvp-legacy'",
   );
+  const maintenance = journal.entries[5];
+  await copyFile(
+    join("drizzle", maintenance.tag + ".sql"),
+    join(scratch, maintenance.tag + ".sql"),
+  );
+  await writeFile(
+    join(meta, "_journal.json"),
+    JSON.stringify({ ...journal, entries: journal.entries.slice(0, 6) }),
+  );
+  await migrate(db, { migrationsFolder: scratch });
+  assert.equal(await ledger(pool), 6);
+  await pool.query(
+    "insert into maintenance_service(id,owner_id,vehicle_id,category,title,day) select 'ced48e3a-cced-486f-ac9b-267a4a53fa88','mvp-legacy',id,'revision','Revisão legada','2026-01-10' from vehicle where owner_id='mvp-legacy'",
+  );
   await migrate(db, { migrationsFolder: "drizzle" });
   await migrate(db, { migrationsFolder: "drizzle" });
+  assert.equal(
+    (
+      await pool.query(
+        "select count(*)::int n from maintenance_service where owner_id='mvp-legacy'",
+      )
+    ).rows[0].n,
+    1,
+  );
   const {
     rows: [reading],
   } = await pool.query(
@@ -125,7 +147,7 @@ async function incremental(db, pool) {
   );
   assert.deepEqual(finance, { count: 1, cents: 1234, links: 0 });
   console.log(
-    "Upgrade 0000 → 0001 → 0002 → 0003 → 0004 → 0005 e reaplicação preservaram a conta, o veículo e o planejamento.",
+    "Upgrade 0000 → 0001 → 0002 → 0003 → 0004 → 0005 → 0006 e reaplicação preservaram a conta, o veículo e o planejamento.",
   );
 }
 
@@ -136,6 +158,7 @@ try {
     "finance",
     "usage",
     "maintenance",
+    "insurance",
   ]) {
     const database =
       "dominar_" + domain + "_test_" + randomUUID().replaceAll("-", "");
@@ -171,7 +194,7 @@ try {
       await manager.query("drop database " + database);
   } finally {
     await manager.end();
-    for (const entry of journal.entries.slice(0, 5))
+    for (const entry of journal.entries.slice(0, 6))
       await rm(join(scratch, entry.tag + ".sql"), { force: true });
     const meta = join(scratch, "meta");
     await rm(join(meta, "_journal.json"), { force: true });

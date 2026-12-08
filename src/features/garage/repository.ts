@@ -1,8 +1,9 @@
 import { validReading } from "../usage/model.ts";
-import { and, asc, eq, gt, or } from "drizzle-orm";
+import { and, asc, eq, gt, lt, or } from "drizzle-orm";
 import {
   financeEntry,
   garageSelection,
+  insuranceClaim,
   vehicle,
   vehicleUsage,
   maintenanceService,
@@ -21,6 +22,29 @@ type Database = ReturnType<typeof connectDatabase>["db"];
 export type Vehicle = typeof vehicle.$inferSelect;
 
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+export async function claimOutsideOwnership(
+  tx: Transaction,
+  ownerId: string,
+  vehicleId: string,
+  date: string,
+  boundary: "acquisition" | "sale",
+) {
+  const [found] = await tx
+    .select({ id: insuranceClaim.id })
+    .from(insuranceClaim)
+    .where(
+      and(
+        eq(insuranceClaim.ownerId, ownerId),
+        eq(insuranceClaim.vehicleId, vehicleId),
+        boundary === "acquisition"
+          ? lt(insuranceClaim.day, date)
+          : gt(insuranceClaim.day, date),
+      ),
+    )
+    .limit(1);
+  return Boolean(found);
+}
 
 export async function saleHistoryConflict(
   tx: Transaction,
@@ -71,6 +95,8 @@ export async function saleHistoryConflict(
     .limit(1);
   if (component)
     return "A venda conflita com o histórico de instalação ou substituição de componentes.";
+  if (await claimOutsideOwnership(tx, ownerId, vehicleId, date, "sale"))
+    return "A venda conflita com o histórico de sinistros.";
 }
 
 export function garageRepository(db: Database, ownerId: string) {
@@ -126,6 +152,18 @@ export function garageRepository(db: Database, ownerId: string) {
           .where(and(byId(id), eq(vehicle.status, status)))
           .for("update");
         if (!current) return false;
+        if (
+          current.acquiredOn !== fields.acquiredOn &&
+          fields.acquiredOn &&
+          (await claimOutsideOwnership(
+            tx,
+            ownerId,
+            id,
+            fields.acquiredOn,
+            "acquisition",
+          ))
+        )
+          return false;
         if (
           current.soldOn !== fields.soldOn &&
           fields.soldOn &&
