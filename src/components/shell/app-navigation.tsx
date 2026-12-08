@@ -2,6 +2,7 @@
 
 import {
   ArrowUpRight,
+  BarChart3,
   ClipboardList,
   FlaskConical,
   Fuel,
@@ -49,6 +50,12 @@ const destinations = [
     href: "/seguro-documentacao",
     label: "Seguro e documentação",
     icon: Shield,
+    privateOnly: true,
+  },
+  {
+    href: "/relatorios",
+    label: "Relatórios",
+    icon: BarChart3,
     privateOnly: true,
   },
   { href: "/demonstracao", label: "Demonstração", icon: FlaskConical },

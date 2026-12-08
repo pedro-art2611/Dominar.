@@ -159,6 +159,7 @@ try {
     "usage",
     "maintenance",
     "insurance",
+    "reports",
   ]) {
     const database =
       "dominar_" + domain + "_test_" + randomUUID().replaceAll("-", "");

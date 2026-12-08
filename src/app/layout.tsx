@@ -8,6 +8,7 @@ const sora = Sora({ subsets: ["latin"], variable: "--type-sora" });
 
 export const metadata: Metadata = {
   title: "Dominar.",
+  icons: { apple: "/pwa/dominar-192.png" },
   description: "Gestão pessoal de veículos, com foco em motocicletas.",
 };
 
