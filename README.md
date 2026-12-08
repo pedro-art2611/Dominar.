@@ -92,7 +92,7 @@ Abra `/utilizacao` para registrar odômetro, abastecimentos e recargas por veíc
 
 ## Validação integrada
 
-Para reproduzir a pipeline, use um PostgreSQL descartável em 127.0.0.1 e informe `DOMINAR_TEST_ADMIN_URL` no ambiente do processo com a conexão à database `postgres` e uma role de testes com permissão para criar databases. Execute `pnpm test:postgres`. O script instala as migrations em bancos vazios, confere a evolução por etapas e remove as três databases que criou. O GitHub Actions usa um serviço PostgreSQL efêmero.
+Para reproduzir a pipeline, use um PostgreSQL descartável em 127.0.0.1 e informe `DOMINAR_TEST_ADMIN_URL` no ambiente do processo com a conexão à database `postgres` e uma role de testes com permissão para criar databases. Execute `pnpm test:postgres`. O script instala as migrations em bancos vazios, confere a evolução por etapas e remove as databases descartáveis que criou. O GitHub Actions usa um serviço PostgreSQL efêmero.
 
 O Neon development foi homologado no PostgreSQL 18. O CI valida instalação, atualização e a restauração de um backup sintético nessa mesma versão principal. Para isolar o ambiente de uso pessoal em cada máquina, consulte o [procedimento de homologação do Neon pessoal](docs/homologacao-neon.md) e o [backlog visual da V1](docs/design/backlog.md).
 
@@ -111,3 +111,7 @@ As rotas privadas `/manutencoes` e `/componentes` tratam de revisões, serviços
 ## Seguro e documentação
 
 Use `/seguro-documentacao` para acompanhar apólices, parcelas, obrigações por exercício e sinistros. A [documentação do módulo](docs/seguro-documentacao.md) explica pagamentos, correções e a migration `0006`.
+
+## Relatórios e instalação
+
+Acesse /relatorios para consultar o Financeiro, a Utilização e os serviços por veículo e período. A exportação CSV usa o mesmo escopo. Veja [relatórios, instalação e recuperação](docs/relatorios-pwa.md) para metodologia, PWA e ensaio local de restauração.

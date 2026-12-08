@@ -12,8 +12,8 @@
 | 8     | Abastecimentos, recargas e odômetro    | V1 funcional aceita provisoriamente. Migration 0004 validada em development e production          |
 | 9     | Manutenções, revisões e componentes    | V1 visual de Manutenções e Componentes aceita provisoriamente. Migration 0005 validada localmente |
 | 10    | Garagem interativa em 3D               | Planejada                                                                                         |
-| 11    | Seguro e documentação                  | Implementada em prévia isolada. Migration 0006 preparada para revisão                             |
-| 12    | PWA, relatórios, backup e consolidação | Planejada                                                                                         |
+| 11    | Seguro e documentação                  | Sprint 10 aprovada tecnicamente. Homologação no Neon e integração pendentes                       |
+| 12    | PWA, relatórios, backup e consolidação | Implementação local isolada na Sprint 11                                                          |
 
 A garagem interativa em 3D é parte da identidade do produto. Ela evolui sobre os cadastros e registros dos veículos, em paralelo à evolução dos módulos fundamentais quando houver base para isso.
 
@@ -26,3 +26,5 @@ A Sprint 07.2 homologou o Neon development com PostgreSQL 18 e alinhou a versão
 ## Sequência após a V1 funcional
 
 Concluir os domínios funcionais antes do redesign global. A V1 de Utilização foi aceita provisoriamente na Sprint 08. O redesign reunirá todos os protótipos aprovados e seguirá o [backlog visual](docs/design/backlog.md).
+
+A ordem original colocava a garagem 3D antes de Seguro. Na execução, Seguro e Documentação corresponde à Sprint 10, e Relatórios, PWA e recuperação correspondem à Sprint 11. A garagem 3D segue depois do MVP. A integração da Sprint 11 ocorre somente após homologar e integrar a Sprint 10, com nova validação sobre a main.

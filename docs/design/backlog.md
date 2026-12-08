@@ -30,3 +30,7 @@ O proprietário aceitou provisoriamente o visual das duas páginas. A próxima r
 ## Sprint 10
 
 A composição da rota Seguro e Documentação segue o protótipo fornecido, com faixa do veículo, abas, apólice em destaque, obrigações e histórico. Busca, notificações e garagem 3D permanecem no redesign global, com Impeccable, Image-to-Code e validação no navegador quando apropriado.
+
+## Sprint 11
+
+A V1 de Relatórios usa o protótipo fornecido como referência de faixa visual, indicadores, filtros, abas, gráficos e tabela. O visual permanece provisório. Busca, notificações, avatar e consistência entre cabeçalhos continuam no backlog do shell. No redesign, preserve os filtros na URL, a exportação autenticada no mesmo escopo, unidades separadas, agenda fora do período e a distinção entre ausência e zero. Documente variantes de carregamento, erro, dados parciais e estado vazio, inclusive em 320 px, e revise os contrastes dos gráficos. Os protótipos já usados nos módulos orientam a próxima fase. Reúna as referências pendentes de login, garagem, planejamento e inventário antes de redesenhá-los. Impeccable, Image-to-Code e Design QA permanecem candidatos.

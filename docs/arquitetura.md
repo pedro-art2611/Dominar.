@@ -102,3 +102,7 @@ Plano, serviço e instalação são registros distintos. A manutenção reutiliz
 ## Sprint 10 · Seguro e documentação
 
 O domínio separa apólice, cobertura, obrigação documental, pagamento e sinistro. Um pagamento pertence a uma apólice ou obrigação. A origem financeira opcional é única, usa a mesma transação de auditoria e protege as correções independentes. Sinistros referenciam registros existentes de manutenção e financeiro. [Regras e transição](seguro-documentacao.md).
+
+## Sprint 11 · Relatórios, PWA e recuperação
+
+Relatórios usam os repositórios existentes, com sessão e escopo por proprietário, sem projeções persistidas ou migração de schema. Os filtros são partilhados entre a página e a exportação CSV protegida. Veja [relatórios, instalação e recuperação](relatorios-pwa.md) para a definição dos indicadores, a política de cache e a restauração em bancos descartáveis.
