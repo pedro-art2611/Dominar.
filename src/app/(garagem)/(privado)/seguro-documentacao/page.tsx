@@ -691,7 +691,9 @@ function PolicyPanel({
           <strong>
             {payments.length
               ? payments.length +
-                (payments.length === 1 ? " pagamento" : " pagamentos")
+                (payments.length === 1
+                  ? " parcela cadastrada"
+                  : " parcelas cadastradas")
               : "Sem parcelas cadastradas"}
           </strong>
         </div>
@@ -700,7 +702,7 @@ function PolicyPanel({
             <div
               className="insurance-segments"
               role="progressbar"
-              aria-label="Parcelas registradas como pagas"
+              aria-label="Progresso das parcelas cadastradas"
               aria-valuenow={totals.paidCount}
               aria-valuemax={payments.length}
               aria-valuemin={0}
@@ -714,17 +716,19 @@ function PolicyPanel({
               )}
             </div>
             <small>
-              {totals.paidCount} de {payments.length} pagos
+              {totals.paidCount} de {payments.length} pagas
             </small>
           </>
         )}
       </div>
       <div className="insurance-payment-body">
         <p>
-          Previsto {amount(totals.expected)} · Pago {amount(totals.paid)}
+          Parcelas cadastradas: previsto {amount(totals.expected)} · Pago{" "}
+          {amount(totals.paid)}
           {totals.unknownPaid ? " + valores desconhecidos" : ""} · A pagar{" "}
           {amount(totals.balance)}
-          {totals.overdue ? " · " + totals.overdue + " vencidas" : ""}
+          {totals.overdue ? " · " + totals.overdue + " vencidas" : ""}. Confira
+          o contrato para confirmar a quitação integral da apólice.
         </p>
         {payments.length > 0 && (
           <details>

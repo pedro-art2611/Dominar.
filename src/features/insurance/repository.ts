@@ -157,7 +157,11 @@ export function insuranceRepository(db: Database, ownerId: string) {
             const where = key(insurancePolicy, vehicleId, recordId);
             const [old] = await tx.select().from(insurancePolicy).where(where);
             check(old);
-            if (!old && car.soldOn && cmd.values.startsOn > car.soldOn)
+            if (
+              car.soldOn &&
+              cmd.values.startsOn !== old?.startsOn &&
+              cmd.values.startsOn > car.soldOn
+            )
               throw new InputError(
                 "A vigência começa após a venda do veículo.",
               );

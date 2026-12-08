@@ -457,6 +457,64 @@ test(
       assert.equal((await finance.byId(request)).revision, 1);
 
       await t.test(
+        "Valida mudanças de vigência após a venda e preserva contratos existentes",
+        async () => {
+          const soldVehicle = await create(owner);
+          const future = {
+            ...policyFields,
+            startsOn: "2026-04-01",
+          };
+          const { id: futurePolicy } = await save(soldVehicle, future);
+          assert.equal(
+            await garage.changeStatus(soldVehicle, "sold", "2026-03-10"),
+            "updated",
+          );
+
+          const before = await repo.list(soldVehicle);
+          const journal = await finance.journal({ vehicleId: soldVehicle });
+          const edit = {
+            ...future,
+            id: futurePolicy,
+            revision: 0,
+            reason: "Correção contratual",
+          };
+          await assert.rejects(
+            save(soldVehicle, { ...edit, startsOn: "2026-04-02" }),
+            /vigência começa após a venda/,
+          );
+          assert.deepEqual(await repo.list(soldVehicle), before);
+          assert.deepEqual(
+            await finance.journal({ vehicleId: soldVehicle }),
+            journal,
+          );
+          await assert.rejects(
+            save(soldVehicle, future),
+            /vigência começa após a venda/,
+          );
+
+          await save(soldVehicle, { ...edit, insurer: "Seguradora corrigida" });
+          await save(soldVehicle, {
+            ...edit,
+            insurer: "Seguradora corrigida",
+            revision: 1,
+            startsOn: "2026-03-10",
+          });
+          const { id: payment } = await save(soldVehicle, {
+            ...installment,
+            policyId: futurePolicy,
+            dueOn: "2026-04-01",
+            paidOn: "2026-04-01",
+            paidCents: "299,90",
+          });
+          const [corrected] = (await repo.list(soldVehicle)).policies;
+          assert.equal(corrected.startsOn, "2026-03-10");
+          assert.equal(corrected.insurer, "Seguradora corrigida");
+          assert.equal(corrected.revision, 2);
+          assert.equal((await finance.byId(payment)).occurredOn, "2026-04-01");
+        },
+      );
+
+      await t.test(
         "Bloqueia datas de propriedade incompatíveis com sinistros",
         async () => {
           const event = {
