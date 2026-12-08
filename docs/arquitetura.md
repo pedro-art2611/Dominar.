@@ -98,3 +98,7 @@ O CI usa PostgreSQL 18 descartável e verifica a restauração de um dump de for
 ## Sprint 09 · Manutenções e componentes
 
 Plano, serviço e instalação são registros distintos. A manutenção reutiliza a trava financeira do proprietário, seguida pela trava do veículo. A operação audita o estado anterior e grava serviço, leitura e despesa na mesma transação. As chaves opcionais e únicas de origem protegem a relação com a série de Utilização e o Financeiro. Componentes preservam a cadeia de substituições e vínculos com serviços, sem replicar o preço da operação. Consulte as [regras e limitações](manutencao.md).
+
+## Sprint 10 · Seguro e documentação
+
+O domínio separa apólice, cobertura, obrigação documental, pagamento e sinistro. Um pagamento pertence a uma apólice ou obrigação. A origem financeira opcional é única, usa a mesma transação de auditoria e protege as correções independentes. Sinistros referenciam registros existentes de manutenção e financeiro. [Regras e transição](seguro-documentacao.md).

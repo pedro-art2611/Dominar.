@@ -26,3 +26,7 @@ Os conceitos aprovados para visão geral, garagem, detalhes, planejamento, inven
 O protótipo orienta a composição das rotas Manutenções e Componentes. A ilustração e seus atalhos usam categorias cadastradas. A garagem 3D e os pontos associados a modelos interativos continuam para o redesign global, depois dos domínios funcionais.
 
 O proprietário aceitou provisoriamente o visual das duas páginas. A próxima revisão visual será o redesign global, depois dos domínios funcionais. A etapa poderá combinar Impeccable, Image-to-Code e validação iterativa no navegador.
+
+## Sprint 10
+
+A composição da rota Seguro e Documentação segue o protótipo fornecido, com faixa do veículo, abas, apólice em destaque, obrigações e histórico. Busca, notificações e garagem 3D permanecem no redesign global, com Impeccable, Image-to-Code e validação no navegador quando apropriado.

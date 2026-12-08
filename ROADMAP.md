@@ -12,7 +12,7 @@
 | 8     | Abastecimentos, recargas e odômetro    | V1 funcional aceita provisoriamente. Migration 0004 validada em development e production          |
 | 9     | Manutenções, revisões e componentes    | V1 visual de Manutenções e Componentes aceita provisoriamente. Migration 0005 validada localmente |
 | 10    | Garagem interativa em 3D               | Planejada                                                                                         |
-| 11    | Seguro e documentação                  | Planejada                                                                                         |
+| 11    | Seguro e documentação                  | Implementada em prévia isolada. Migration 0006 preparada para revisão                             |
 | 12    | PWA, relatórios, backup e consolidação | Planejada                                                                                         |
 
 A garagem interativa em 3D é parte da identidade do produto. Ela evolui sobre os cadastros e registros dos veículos, em paralelo à evolução dos módulos fundamentais quando houver base para isso.

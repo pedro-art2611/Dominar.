@@ -107,3 +107,7 @@ Next.js com App Router, React, TypeScript strict, Tailwind CSS, ESLint, Prettier
 ## Manutenções e componentes
 
 As rotas privadas `/manutencoes` e `/componentes` tratam de revisões, serviços realizados, instalações e substituições. Veja o [guia de manutenção](docs/manutencao.md) para regras de vencimento, vínculo com Utilização e Financeiro, reservas e a migration `0005`.
+
+## Seguro e documentação
+
+Use `/seguro-documentacao` para acompanhar apólices, parcelas, obrigações por exercício e sinistros. A [documentação do módulo](docs/seguro-documentacao.md) explica pagamentos, correções e a migration `0006`.

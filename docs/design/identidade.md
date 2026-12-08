@@ -56,3 +56,7 @@ A composição interna preserva o cabeçalho compacto da Sprint 02. O protótipo
 - Os ícones, incluindo a representação genérica do veículo, vêm de `lucide-react`. O Lucide usa a licença ISC, e os ícones derivados do Feather seguem a licença MIT. Preserve os respectivos avisos ao redistribuir. [Licenças do Lucide](https://lucide.dev/license).
 - Inter e Sora vêm do Google Fonts e são carregadas pelo `next/font` do shell existente. Ambas usam SIL Open Font License 1.1. [Licença da Inter](https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt) · [Licença da Sora](https://github.com/google/fonts/blob/main/ofl/sora/OFL.txt).
 - O logotipo é o asset de identidade do próprio Dominar, já usado pelo shell. Os protótipos aprovados serviram de referência de composição. Capturas e registros da avaliação permanecem fora do Git.
+
+## Seguro e Documentação
+
+O fundo decorativo `public/seguro/oficina.webp` foi gerado com ImageGen para o Dominar, em uma composição original de oficina, e convertido para WebP. A imagem é decorativa e foi produzida a partir de uma descrição da oficina, sem fotografia de catálogo, marcas de terceiros, texto ou informação do proprietário. A ilustração da NS400Z, a tipografia e os ícones seguem as condições documentadas acima. [Termos de uso do ImageGen](https://openai.com/policies/terms-of-use/).
